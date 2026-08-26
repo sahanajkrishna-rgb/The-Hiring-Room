@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Hiring Room — Interactive Psychological Hiring Simulation</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@700;800;900&display=swap" rel="stylesheet" />
+
+<style>
+:root{
+  --retro-bg:#070a13; --retro-card-bg:#0b1120; --retro-card-inner:#0f172a;
+  --retro-panel-border:#1e293b; --retro-border-glow:#38bdf8;
+  --retro-text:#f8fafc; --retro-text-dim:#94a3b8; --retro-text-muted:#64748b;
+  --retro-gold:#facc15; --retro-amber:#f59e0b; --retro-rose:#f43f5e; --retro-pink:#ec4899;
+  --retro-purple:#c084fc; --retro-blue:#38bdf8; --retro-emerald:#34d399; --retro-green-active:#22c55e;
+  --sticky-green:#86efac; --sticky-cyan:#7dd3fc; --sticky-yellow:#fef08a; --sticky-pink:#fca5a5;
+  --font-pixel:'JetBrains Mono', monospace; --font-title:'Plus Jakarta Sans', sans-serif;
+  --pixel-shadow:2px 2px 0px #000000; --panel-radius:4px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:var(--font-pixel); background-color:var(--retro-bg); color:var(--retro-text);
+  min-height:100vh; display:flex; flex-direction:column; overflow-x:hidden;
+  user-select:none;
+  background-image:
+    radial-gradient(circle at 10% 10%, rgba(56,189,248,0.03) 0%, transparent 40%),
+    radial-gradient(circle at 90% 90%, rgba(236,72,153,0.03) 0%, transparent 40%);
+}
+button{font-family:var(--font-pixel);}
+.scanline-overlay{position:fixed;inset:0;pointer-events:none;z-index:999;
+  background:linear-gradient(rgba(18,16,16,0) 50%, rgba(0,0,0,0.18) 50%);
+  background-size:100% 4px; opacity:0.45;}
+
+.top-game-header{
+  background:#090e1a; border-bottom:2px solid #1e293b; padding:8px 16px;
+  display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  position:sticky; top:0; z-index:60;
+}
+.header-profile-section{display:flex; align-items:center; gap:12px;}
+.sahana-head-frame{width:52px;height:52px;background:#0f172a;border:2px solid #38bdf8;border-radius:4px;overflow:hidden;box-shadow:var(--pixel-shadow);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sahana-head-frame svg{width:100%;height:100%;}
+.profile-meta-details{display:flex;flex-direction:column;}
+.profile-name-badge{font-size:0.9rem;font-weight:800;color:var(--retro-gold);letter-spacing:0.04em;}
+.profile-title-tag{font-size:0.72rem;color:var(--retro-text-dim);}
+.profile-day-tag{font-size:0.72rem;color:var(--retro-blue);font-weight:700;}
+.header-center-title{text-align:center;}
+.game-title-pixel{font-family:var(--font-title);font-size:clamp(1.3rem,3vw,2rem);font-weight:900;color:#fff;letter-spacing:-0.01em;line-height:1.1;text-shadow:2px 2px 0px #0284c7;cursor:pointer;}
+.game-subtitle-pink{font-size:0.78rem;color:var(--retro-pink);font-weight:700;letter-spacing:0.02em;}
+.header-stats-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.stat-pill{background:#0f172a;border:1.5px solid #1e293b;border-radius:4px;padding:5px 9px;display:flex;align-items:center;gap:6px;font-size:0.7rem;font-weight:800;}
+.stat-icon{font-size:0.85rem;}
+.stat-label{color:var(--retro-text-dim);}
+.stat-val{color:#fff;}
+
+.screen-root{flex:1; display:flex; flex-direction:column; width:100%; max-width:1200px; margin:0 auto; padding:14px 16px 10px; gap:10px;}
+.screen-view{display:none; flex-direction:column; gap:12px; animation:screenFadeIn 0.18s ease;}
+.screen-view.active{display:flex;}
+@keyframes screenFadeIn{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+.screen-header-row{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;}
+.screen-title-block{display:flex; flex-direction:column; gap:2px;}
+.screen-title-text{font-family:var(--font-title); font-size:1.15rem; font-weight:900; color:#fff; letter-spacing:0.01em;}
+.screen-subtitle-text{font-size:0.72rem; color:var(--retro-text-dim);}
+
+.retro-btn{
+  background:#0f172a; border:1.5px solid #334155; color:#fff; font-family:var(--font-pixel);
+  font-size:0.7rem; font-weight:800; padding:7px 12px; cursor:pointer; border-radius:4px;
+  box-shadow:var(--pixel-shadow); transition:all 0.12s ease; letter-spacing:0.02em;
+}
+.retro-btn:hover{background:#1e293b; border-color:var(--retro-blue); transform:translateY(-1px);}
+.retro-btn:active{transform:translateY(1px); box-shadow:1px 1px 0 #000;}
+.retro-btn.accent{background:var(--retro-pink); border-color:#db2777;}
+.retro-btn.accent:hover{background:#db2777;}
+.retro-btn.ghost{background:transparent; border-color:#1e293b; color:var(--retro-text-dim); box-shadow:none;}
+.retro-btn.ghost:hover{border-color:var(--retro-blue); color:#fff;}
+.retro-btn:disabled{opacity:0.4; cursor:not-allowed; transform:none;}
+
+.game-panel-box{background:#0b1120;border:2px solid #1e293b;border-radius:var(--panel-radius);padding:10px 14px;box-shadow:var(--pixel-shadow);display:flex;flex-direction:column;}
+.panel-header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;border-bottom:1px solid #1e293b;padding-bottom:5px;flex-wrap:wrap;gap:6px;}
+.panel-title-text{font-size:0.78rem;font-weight:800;color:#fff;letter-spacing:0.04em;display:flex;align-items:center;gap:6px;}
+.panel-counter-badge{font-size:0.72rem;font-weight:800;color:var(--retro-blue);}
+
+/* OFFICE HUB */
+.office-hub-wrap{display:grid; grid-template-columns:1fr 1.3fr; gap:14px;}
+@media (max-width:820px){.office-hub-wrap{grid-template-columns:1fr;}}
+.office-hub-portrait-card{background:#0b1120;border:2px solid #1e293b;border-radius:var(--panel-radius);box-shadow:var(--pixel-shadow);padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;justify-content:flex-start;}
+.office-hub-portrait-card .desk-sprite{width:100px;height:100px;background:#0f172a;border:2px solid #38bdf8;border-radius:6px;overflow:hidden;}
+.office-hub-portrait-card .desk-sprite svg{width:100%;height:100%;}
+.office-objective-line{font-size:0.72rem;color:var(--retro-text-dim);text-align:center;line-height:1.4;max-width:220px;}
+.office-objective-line b{color:var(--retro-pink);}
+.day-objective-panel{background:#0f172a;border:1.5px solid #334155;border-radius:5px;padding:10px 12px;width:100%;display:flex;flex-direction:column;gap:6px;}
+.day-objective-title{font-size:0.68rem;font-weight:800;color:var(--retro-gold);letter-spacing:0.04em;}
+.day-objective-check{font-size:0.68rem;display:flex;align-items:center;gap:6px;color:var(--retro-text-dim);line-height:1.4;}
+.day-objective-check.met{color:var(--retro-emerald);}
+.end-day-btn{width:100%;margin-top:2px;}
+.hub-doors-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+@media (max-width:480px){.hub-doors-grid{grid-template-columns:1fr;}}
+.hub-door-btn{
+  background:#0f172a; border:2px solid #1e293b; border-radius:6px; padding:14px 12px;
+  display:flex; flex-direction:column; gap:4px; cursor:pointer; text-align:left;
+  box-shadow:var(--pixel-shadow); transition:all 0.12s ease;
+}
+.hub-door-btn:hover{border-color:var(--retro-blue); background:#131f35; transform:translateX(2px);}
+.hub-door-btn.locked{opacity:0.55; cursor:not-allowed;}
+.hub-door-btn.locked:hover{transform:none;border-color:#1e293b;background:#0f172a;}
+.hub-door-icon{font-size:1.3rem;}
+.hub-door-title{font-size:0.8rem; font-weight:800; color:var(--retro-blue);}
+.hub-door-desc{font-size:0.66rem; color:var(--retro-text-dim); line-height:1.3;}
+.hub-door-btn.pink .hub-door-title{color:var(--retro-pink);}
+.hub-door-btn.gold .hub-door-title{color:var(--retro-gold);}
+.hub-door-btn.green .hub-door-title{color:var(--retro-emerald);}
+
+/* FLOORPLAN */
+.office-viewport-card{background:#0b1120;border:2px solid #1e293b;border-radius:var(--panel-radius);position:relative;overflow:hidden;box-shadow:var(--pixel-shadow);display:flex;flex-direction:column;}
+.office-objective-badge{position:absolute;top:10px;left:10px;background:rgba(15,23,42,0.9);border:1.5px solid var(--retro-pink);border-radius:4px;padding:6px 12px;z-index:15;font-size:0.72rem;line-height:1.35;max-width:260px;box-shadow:0 4px 12px rgba(0,0,0,0.5);}
+.objective-label-pink{color:var(--retro-pink);font-weight:800;display:block;margin-bottom:2px;}
+.office-map-canvas-container{width:100%;height:100%;min-height:420px;position:relative;background:#090d16;}
+.office-svg-canvas{width:100%;height:100%;display:block;}
+.office-room-hotspot{cursor:pointer;transition:filter 0.15s ease;}
+.office-room-hotspot:hover{filter:brightness(1.25) drop-shadow(0 0 6px rgba(56,189,248,0.5));}
+.sahana-indicator-arrow{animation:arrowBounce 0.9s infinite alternate ease-in-out;}
+@keyframes arrowBounce{0%{transform:translateY(0px);}100%{transform:translateY(-4px);}}
+
+/* WORKCHAT WINDOW */
+.window-overlay-backdrop{position:fixed;inset:0;background:rgba(3,6,14,0.72);display:none;align-items:center;justify-content:center;z-index:500;padding:16px;}
+.window-overlay-backdrop.open{display:flex;}
+.retro-window{background:#0b1120;border:2px solid var(--retro-blue);border-radius:6px;box-shadow:0 8px 0 #000, 0 0 30px rgba(56,189,248,0.25);width:100%;max-width:440px;max-height:80vh;display:flex;flex-direction:column;animation:windowPop 0.16s ease;}
+@keyframes windowPop{from{opacity:0;transform:scale(0.94) translateY(6px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.retro-window-titlebar{background:#0f172a;border-bottom:2px solid #1e293b;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;}
+.retro-window-title{font-size:0.78rem;font-weight:800;color:#fff;letter-spacing:0.05em;display:flex;align-items:center;gap:6px;}
+.window-close-x{cursor:pointer;color:var(--retro-text-dim);font-weight:800;font-size:0.9rem;padding:2px 8px;border-radius:3px;transition:all 0.1s;}
+.window-close-x:hover{color:#fff;background:var(--retro-rose);}
+.retro-window-body{padding:10px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;}
+
+.workchat-card{background:#0f172a;border:1px solid #1e293b;border-radius:4px;padding:8px 10px;display:grid;grid-template-columns:28px 1fr;gap:8px;cursor:pointer;transition:border-color 0.12s ease;}
+.workchat-card:hover{border-color:var(--retro-blue);}
+.chat-avatar-box{width:28px;height:28px;border-radius:3px;overflow:hidden;background:#000;}
+.chat-avatar-box svg{width:100%;height:100%;}
+.chat-bubble-content{display:flex;flex-direction:column;}
+.chat-sender-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;}
+.chat-sender-name{font-size:0.72rem;font-weight:800;color:var(--retro-gold);}
+.chat-timestamp{font-size:0.62rem;color:var(--retro-text-muted);}
+.chat-message-text{font-size:0.7rem;color:#e2e8f0;line-height:1.35;}
+
+/* DIALOGUE */
+.dialogue-screen-stage{background:#0b1120;border:2px solid #1e293b;border-radius:var(--panel-radius);box-shadow:var(--pixel-shadow);padding:18px; display:flex; flex-direction:column; align-items:center; gap:14px; min-height:300px; justify-content:center;}
+.dialogue-portrait-frame{width:110px;height:110px;background:#080d19;border:2.5px solid var(--retro-blue);border-radius:6px;overflow:hidden;box-shadow:0 0 20px rgba(56,189,248,0.2);}
+.dialogue-portrait-frame svg{width:100%;height:100%;}
+.dialogue-portrait-row{display:flex;gap:10px;align-items:center;}
+.dialogue-speech-box{background:#0f172a;border:2px solid #334155;border-radius:6px;padding:14px 18px;max-width:560px;width:100%;position:relative;min-height:70px;}
+.dialogue-speaker-name{font-size:0.78rem;font-weight:800;color:var(--retro-blue);margin-bottom:6px;letter-spacing:0.04em;}
+.dialogue-speech-text{font-size:0.82rem;color:#fff;line-height:1.5;}
+.dialogue-progress-dots{display:flex;gap:5px;justify-content:center;}
+.dialogue-dot{width:6px;height:6px;border-radius:50%;background:#334155;}
+.dialogue-dot.filled{background:var(--retro-blue);}
+.dialogue-continue-row{display:flex;justify-content:center;gap:8px;}
+
+/* CASE BOARD */
+.candidate-tab-row{display:flex;gap:8px;flex-wrap:wrap;}
+.candidate-tab-btn{background:#0f172a;border:1.5px solid #1e293b;border-radius:5px;padding:8px 12px;cursor:pointer;font-size:0.68rem;font-weight:800;color:var(--retro-text-dim);transition:all 0.12s;box-shadow:var(--pixel-shadow);}
+.candidate-tab-btn:hover{border-color:var(--retro-blue);color:#fff;}
+.candidate-tab-btn.active-tab{border-color:var(--retro-pink);color:#fff;background:#1e1029;}
+.candidate-overview-card{display:grid;grid-template-columns:64px 1fr;gap:12px;background:#0f172a;border:1px solid #1e293b;border-radius:5px;padding:10px 12px;margin-bottom:10px;}
+.co-portrait{width:64px;height:64px;background:#080d19;border:2px solid #334155;border-radius:5px;overflow:hidden;}
+.co-portrait svg{width:100%;height:100%;}
+.co-name{font-size:0.82rem;font-weight:800;color:#fff;}
+.co-title{font-size:0.66rem;color:var(--retro-blue);font-weight:700;}
+.co-pedigree{font-size:0.62rem;color:var(--retro-text-dim);margin-top:2px;}
+.co-summary{font-size:0.68rem;color:#cbd5e1;line-height:1.4;margin-top:4px;}
+.co-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;}
+.co-tag{font-size:0.58rem;font-weight:700;background:#1e293b;color:var(--retro-purple);border-radius:3px;padding:2px 6px;}
+.caseboard-columns-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px;}
+@media (max-width:820px){.caseboard-columns-grid{grid-template-columns:1fr 1fr;}}
+@media (max-width:480px){.caseboard-columns-grid{grid-template-columns:1fr;}}
+.case-col-header{font-size:0.64rem;font-weight:800;color:var(--retro-text-dim);text-align:center;margin-bottom:6px;text-transform:uppercase;}
+.case-sticky-stack{display:flex;flex-direction:column;gap:5px;min-height:60px;}
+.case-sticky-card{padding:7px 8px;border-radius:2px;font-size:0.62rem;font-weight:800;color:#0f172a;border:1px solid rgba(0,0,0,0.3);box-shadow:1px 1px 0 rgba(0,0,0,0.4);line-height:1.3;cursor:pointer;}
+.case-sticky-card .cs-meta{font-size:0.52rem;font-weight:600;opacity:0.8;margin-top:3px;}
+.case-sticky-card .cs-bias{font-size:0.52rem;font-weight:800;margin-top:2px;}
+.case-sticky-card.verified{background:var(--sticky-green);}
+.case-sticky-card.unverified{background:var(--sticky-cyan);}
+.case-sticky-card.subjective{background:var(--sticky-yellow);}
+.case-sticky-card.contradictory{background:var(--sticky-pink);}
+.case-sticky-card.locked{background:#1e293b;color:var(--retro-text-muted);border-style:dashed;cursor:default;}
+.caseboard-legend-row{display:flex;align-items:center;justify-content:space-between;font-size:0.6rem;border-top:1px solid #1e293b;padding-top:8px;flex-wrap:wrap;gap:8px;}
+.legend-item{display:flex;align-items:center;gap:4px;}
+.legend-dot{width:7px;height:7px;border-radius:50%;}
+.legend-dot.verified{background:var(--sticky-green);}
+.legend-dot.unverified{background:var(--sticky-cyan);}
+.legend-dot.contradictory{background:var(--sticky-pink);}
+.legend-dot.subjective{background:var(--sticky-yellow);}
+.legend-row-2{display:flex;gap:12px;font-size:0.6rem;color:var(--retro-text-dim);flex-wrap:wrap;border-top:1px solid #1e293b;padding-top:6px;margin-top:6px;}
+.worksample-request-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0f172a;border:1px solid #1e293b;border-radius:4px;padding:8px 10px;margin-top:8px;flex-wrap:wrap;}
+.worksample-request-row span{font-size:0.66rem;color:var(--retro-text-dim);}
+
+/* INTERVIEW */
+.interview-candidate-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+@media (max-width:700px){.interview-candidate-grid{grid-template-columns:1fr 1fr;}}
+@media (max-width:480px){.interview-candidate-grid{grid-template-columns:1fr;}}
+.interview-candidate-card{background:#0b1120;border:2px solid #1e293b;border-radius:6px;padding:14px;cursor:pointer;box-shadow:var(--pixel-shadow);transition:all 0.12s;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;}
+.interview-candidate-card:hover{border-color:var(--retro-blue);transform:translateY(-2px);}
+.interview-candidate-card .cand-portrait-sm{width:64px;height:64px;background:#080d19;border:2px solid #334155;border-radius:5px;overflow:hidden;}
+.interview-candidate-card .cand-portrait-sm svg{width:100%;height:100%;}
+.interview-candidate-card .cand-name{font-size:0.76rem;font-weight:800;color:#fff;}
+.interview-candidate-card .cand-title{font-size:0.6rem;color:var(--retro-text-dim);}
+.interview-candidate-card .cand-status-badge{font-size:0.58rem;font-weight:800;color:var(--retro-green-active);}
+
+.interview-dialogue-stage{display:grid;grid-template-columns:110px 1fr;gap:14px;background:#0f172a;border:1px solid #1e293b;border-radius:4px;padding:14px;}
+@media (max-width:520px){.interview-dialogue-stage{grid-template-columns:1fr;}}
+.candidate-bust-frame{width:110px;height:120px;background:#080d19;border:2px solid #334155;border-radius:5px;overflow:hidden;}
+.candidate-bust-frame svg{width:100%;height:100%;}
+.interview-speech-bubble{background:#1e293b;border:1.5px solid #334155;border-radius:4px;padding:12px;position:relative;display:flex;flex-direction:column;justify-content:center;}
+.interview-speaker-name{font-size:0.74rem;font-weight:800;color:var(--retro-blue);margin-bottom:4px;}
+.interview-speech-text{font-size:0.78rem;color:#fff;line-height:1.4;}
+.interview-conversation-log{display:none;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;margin-top:10px;}
+.qa-log-entry{background:#0f172a;border:1px solid #1e293b;border-radius:4px;padding:8px 10px;}
+.qa-question{font-size:0.68rem;font-weight:800;color:var(--retro-gold);margin-bottom:3px;}
+.qa-response{font-size:0.7rem;color:#e2e8f0;line-height:1.4;}
+.interview-choices-list{display:flex;flex-direction:column;gap:6px;margin-top:10px;}
+.choice-option-btn{background:#0f172a;border:1.5px solid #1e293b;border-radius:4px;padding:9px 10px;color:#fff;font-family:var(--font-pixel);font-size:0.7rem;font-weight:700;text-align:left;cursor:pointer;transition:all 0.1s ease;line-height:1.35;}
+.choice-option-btn:hover{background:#1e293b;border-color:var(--retro-blue);}
+
+/* BOARDROOM / ENDING */
+.evidence-summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+@media (max-width:700px){.evidence-summary-grid{grid-template-columns:1fr 1fr;}}
+@media (max-width:480px){.evidence-summary-grid{grid-template-columns:1fr;}}
+.evidence-summary-card{background:#0f172a;border:1px solid #1e293b;border-radius:5px;padding:10px 12px;}
+.evidence-summary-card .es-name{font-size:0.72rem;font-weight:800;color:#fff;margin-bottom:4px;}
+.evidence-summary-card .es-bar-track{background:#1e293b;border-radius:3px;height:8px;overflow:hidden;margin:6px 0;}
+.evidence-summary-card .es-bar-fill{background:var(--retro-blue);height:100%;}
+.evidence-summary-card .es-count{font-size:0.6rem;color:var(--retro-text-dim);}
+.decision-btn-row{display:flex;gap:10px;flex-wrap:wrap;}
+.decision-candidate-btn{flex:1;min-width:160px;background:#0f172a;border:2px solid #1e293b;border-radius:5px;padding:12px;cursor:pointer;text-align:center;box-shadow:var(--pixel-shadow);transition:all 0.12s;}
+.decision-candidate-btn:hover{border-color:var(--retro-pink);background:#1e1029;transform:translateY(-2px);}
+.decision-candidate-btn .dc-name{font-size:0.74rem;font-weight:800;color:#fff;}
+.decision-candidate-btn .dc-hint{font-size:0.58rem;color:var(--retro-text-dim);margin-top:3px;}
+.boardroom-locked-banner{background:#1e1029;border:1.5px solid var(--retro-pink);border-radius:5px;padding:14px;text-align:center;font-size:0.76rem;color:var(--retro-pink);font-weight:800;line-height:1.5;}
+
+.ending-mini-blurb{font-size:0.76rem;color:#cbd5e1;line-height:1.55;}
+.profile-bars-list{display:flex;flex-direction:column;gap:5px;background:#0f172a;border:1px solid #1e293b;border-radius:4px;padding:10px 12px;}
+.profile-bar-row{display:flex;align-items:center;justify-content:space-between;font-size:0.68rem;}
+.bar-blocks-val{color:var(--retro-blue);letter-spacing:1px;}
+.score-impact-split{display:flex;justify-content:space-between;align-items:center;background:#0f172a;border:1px solid #1e293b;border-radius:4px;padding:10px 12px;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.appraisal-score-box{display:flex;flex-direction:column;}
+.appraisal-score-num{font-size:1.3rem;font-weight:900;color:var(--retro-green-active);}
+.team-impact-box{display:flex;flex-direction:column;text-align:right;font-size:0.64rem;color:var(--retro-green-active);}
+.profile-btn-row{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap;}
+
+.relationships-list{display:flex;flex-direction:column;gap:5px;}
+.relationship-row-card{background:#0f172a;border:1px solid #1e293b;border-radius:4px;padding:5px 8px;display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;}
+.rel-avatar-box{width:24px;height:24px;border-radius:2px;overflow:hidden;background:#000;}
+.rel-avatar-box svg{width:100%;height:100%;}
+.rel-info-col{display:flex;flex-direction:column;}
+.rel-name-label{font-size:0.68rem;font-weight:800;color:#fff;}
+.rel-role-label{font-size:0.6rem;color:var(--retro-text-muted);}
+.rel-meters-col{display:flex;flex-direction:column;align-items:flex-end;font-size:0.62rem;}
+.rel-hearts-meter{color:var(--retro-rose);}
+.rel-influence-meter{color:var(--retro-gold);}
+
+.comparison-table{width:100%;border-collapse:collapse;font-size:0.64rem;}
+.comparison-table th,.comparison-table td{border:1px solid #1e293b;padding:6px 8px;text-align:left;}
+.comparison-table th{background:#0f172a;color:var(--retro-gold);font-size:0.6rem;}
+.comparison-table td{color:#e2e8f0;}
+.comparison-table tr.chosen-row td{background:rgba(34,197,94,0.12);color:#86efac;font-weight:800;}
+
+.hypothesis-row{background:#0f172a;border:1px solid #1e293b;border-radius:4px;padding:8px 10px;margin-bottom:6px;font-size:0.66rem;line-height:1.4;}
+.hyp-status{font-weight:800;margin-right:4px;}
+.hyp-status.supported{color:var(--retro-emerald);}
+.hyp-status.challenged{color:var(--retro-rose);}
+.hyp-status.uncertain{color:var(--retro-amber);}
+
+.bias-row{background:#0f172a;border:1px solid #1e293b;border-radius:4px;padding:8px 10px;margin-bottom:6px;font-size:0.66rem;line-height:1.4;}
+.bias-row .bias-name{font-weight:800;color:var(--retro-rose);}
+
+.log-day-group{margin-bottom:8px;}
+.log-day-heading{font-size:0.66rem;font-weight:800;color:var(--retro-blue);margin-bottom:4px;border-bottom:1px solid #1e293b;padding-bottom:2px;}
+.log-entry-line{font-size:0.64rem;color:#cbd5e1;line-height:1.5;padding-left:4px;}
+
+.evidence-collected-candidate{margin-bottom:10px;}
+.evidence-collected-candidate .ecc-name{font-size:0.7rem;font-weight:800;color:#fff;margin-bottom:4px;}
+.evidence-collected-candidate ul{list-style:none;display:flex;flex-direction:column;gap:3px;}
+.evidence-collected-candidate li{font-size:0.62rem;color:var(--retro-text-dim);line-height:1.4;padding-left:10px;position:relative;}
+.evidence-collected-candidate li::before{content:"•";position:absolute;left:0;color:var(--retro-blue);}
+
+#gameToast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#090d16;border:1.5px solid #38bdf8;color:#fff;padding:8px 16px;font-size:0.72rem;font-weight:800;box-shadow:2px 2px 0 #000;z-index:9999;border-radius:3px;display:none;max-width:90vw;text-align:center;white-space:pre-line;}
+
+.bottom-global-footer{background:#090e1a;border-top:2px solid #1e293b;padding:8px 12px;display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:4px;position:sticky;bottom:0;z-index:60;}
+.footer-nav-item{display:flex;align-items:center;gap:6px;cursor:pointer;padding:5px 9px;border-radius:3px;transition:all 0.12s ease;}
+.footer-nav-item:hover{background:#1e293b;}
+.footer-nav-item.current-screen{background:#152238;box-shadow:inset 0 0 0 1px var(--retro-blue);}
+.footer-icon{font-size:0.95rem;}
+.footer-text-stack{display:flex;flex-direction:column;}
+.footer-main-label{font-size:0.68rem;font-weight:800;color:var(--retro-gold);}
+.footer-sub-label{font-size:0.58rem;color:var(--retro-text-dim);}
+@media (max-width:700px){.footer-sub-label{display:none;}}
+</style>
+</head>
+<body>
+
+<div class="scanline-overlay"></div>
+
+<header class="top-game-header">
+  <div class="header-profile-section">
+    <div class="sahana-head-frame" id="headerSahanaFrame"></div>
+    <div class="profile-meta-details">
+      <div class="profile-name-badge">SAHANA</div>
+      <div class="profile-title-tag">Junior Recruiter</div>
+      <div class="profile-day-tag" id="profileDayText">Day 1 / 5</div>
+    </div>
+  </div>
+  <div class="header-center-title" onclick="navigateTo('office')" title="Return to office">
+    <h1 class="game-title-pixel">THE HIRING ROOM</h1>
+    <div class="game-subtitle-pink">Everyone thinks they're objective. Let's see.</div>
+  </div>
+  <div class="header-stats-pills">
+    <div class="stat-pill" title="Experience Points"><span class="stat-icon">⭐</span><span class="stat-label">XP</span><span class="stat-val" id="statXpVal">120</span></div>
+    <div class="stat-pill" title="Team Rapport"><span class="stat-icon">💖</span><span class="stat-label">RAPPORT</span><span class="stat-val" id="statRapportVal">3/5</span></div>
+    <div class="stat-pill" title="Recruiter Reputation"><span class="stat-icon">🛡️</span><span class="stat-label">REP</span><span class="stat-val" id="statReputationVal">62</span></div>
+    <div class="stat-pill" title="Analytical Focus"><span class="stat-icon">📊</span><span class="stat-label">FOCUS</span><span class="stat-val" id="statFocusVal">78</span></div>
+    <div class="stat-pill" title="Actions Remaining Today"><span class="stat-icon">⏳</span><span class="stat-label">ACTIONS</span><span class="stat-val" id="statActionsVal">3/3</span></div>
+  </div>
+</header>
+
+<main class="screen-root" id="screenRoot">
+
+  <!-- OFFICE -->
+  <section class="screen-view active" id="screen-office">
+    <div class="screen-header-row">
+      <div class="screen-title-block">
+        <span class="screen-title-text">🏢 Main Office</span>
+        <span class="screen-subtitle-text" id="officeSubtitleText">Your desk at Novis Health.</span>
+      </div>
+    </div>
+    <div class="office-hub-wrap">
+      <div class="office-hub-portrait-card">
+        <div class="desk-sprite" id="officeDeskSprite"></div>
+        <div class="day-objective-panel">
+          <div class="day-objective-title" id="dayObjectiveTitle">DAY 1 OBJECTIVE</div>
+          <div class="day-objective-check" id="dayObjectiveCheck">⬜ Loading...</div>
+          <button class="retro-btn accent end-day-btn" id="endDayBtn" onclick="endDay()">END DAY →</button>
+        </div>
+      </div>
+      <div class="hub-doors-grid" id="hubDoorsGrid">
+        <div class="hub-door-btn" onclick="navigateTo('floorplan')">
+          <span class="hub-door-icon">🧭</span>
+          <span class="hub-door-title">EXPLORE OFFICE</span>
+          <span class="hub-door-desc">Walk the floor. Talk to the hiring team.</span>
+        </div>
+        <div class="hub-door-btn pink" onclick="openWorkchat()">
+          <span class="hub-door-icon">💬</span>
+          <span class="hub-door-title">WORKCHAT</span>
+          <span class="hub-door-desc">Check what the team is saying.</span>
+        </div>
+        <div class="hub-door-btn gold" onclick="navigateTo('caseboard')">
+          <span class="hub-door-icon">📌</span>
+          <span class="hub-door-title">CASE BOARD</span>
+          <span class="hub-door-desc">Review evidence you've collected.</span>
+        </div>
+        <div class="hub-door-btn" onclick="navigateTo('interview')">
+          <span class="hub-door-icon">🎙️</span>
+          <span class="hub-door-title">INTERVIEW ROOM</span>
+          <span class="hub-door-desc">Question a candidate directly.</span>
+        </div>
+        <div class="hub-door-btn green" id="boardroomDoorBtn" onclick="navigateTo('boardroom')" style="grid-column:1 / -1;">
+          <span class="hub-door-icon">⚖️</span>
+          <span class="hub-door-title" id="boardroomDoorTitle">FINAL BOARDROOM</span>
+          <span class="hub-door-desc" id="boardroomDoorDesc">Unlocks on Day 5.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLOORPLAN -->
+  <section class="screen-view" id="screen-floorplan">
+    <div class="screen-header-row">
+      <div class="screen-title-block">
+        <span class="screen-title-text">🧭 Office Floorplan</span>
+        <span class="screen-subtitle-text">Click a room to go there.</span>
+      </div>
+      <button class="retro-btn ghost" onclick="navigateTo('office')">← BACK TO OFFICE</button>
+    </div>
+    <div class="office-viewport-card">
+      <div class="office-objective-badge">
+        <span class="objective-label-pink">OBJECTIVE</span>
+        <span id="objectiveText">Talk to your hiring team.</span>
+      </div>
+      <div class="office-map-canvas-container">
+        <svg viewBox="0 0 700 380" class="office-svg-canvas" id="officeInteractiveSvg">
+          <defs>
+            <pattern id="woodFloor" width="20" height="10" patternUnits="userSpaceOnUse">
+              <rect width="20" height="10" fill="#452a1e"/>
+              <line x1="0" y1="0" x2="20" y2="0" stroke="#361f15" stroke-width="0.8"/>
+              <line x1="0" y1="5" x2="20" y2="5" stroke="#361f15" stroke-width="0.8"/>
+              <line x1="10" y1="0" x2="10" y2="5" stroke="#361f15" stroke-width="0.8"/>
+              <line x1="0" y1="5" x2="0" y2="10" stroke="#361f15" stroke-width="0.8"/>
+            </pattern>
+            <pattern id="blueCarpet" width="10" height="10" patternUnits="userSpaceOnUse">
+              <rect width="10" height="10" fill="#0f2b48"/>
+              <circle cx="5" cy="5" r="1" fill="#1e3a8a"/>
+            </pattern>
+            <linearGradient id="cityDusk" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#090d16"/>
+              <stop offset="60%" stop-color="#1e1b4b"/>
+              <stop offset="100%" stop-color="#3b0764"/>
+            </linearGradient>
+          </defs>
+
+          <rect width="700" height="380" fill="url(#woodFloor)"/>
+          <rect x="10" y="10" width="680" height="360" fill="none" stroke="#24140e" stroke-width="8"/>
+          <line x1="220" y1="10" x2="220" y2="370" stroke="#24140e" stroke-width="6"/>
+          <line x1="480" y1="10" x2="480" y2="370" stroke="#24140e" stroke-width="6"/>
+          <line x1="10" y1="180" x2="220" y2="180" stroke="#24140e" stroke-width="6"/>
+          <line x1="480" y1="180" x2="690" y2="180" stroke="#24140e" stroke-width="6"/>
+
+          <g class="office-room-hotspot" id="hotspot-hr" onclick="handleRoomClick('hr_office')">
+            <rect x="25" y="25" width="28" height="65" fill="#2d1b16" stroke="#18110e" stroke-width="1.5"/>
+            <rect x="28" y="32" width="22" height="6" fill="#b91c1c"/>
+            <rect x="28" y="46" width="22" height="6" fill="#0369a1"/>
+            <rect x="28" y="60" width="22" height="6" fill="#d97706"/>
+            <rect x="28" y="74" width="22" height="6" fill="#047857"/>
+            <rect x="180" y="25" width="16" height="16" fill="#78350f"/>
+            <circle cx="188" cy="22" r="10" fill="#10b981"/>
+            <rect x="75" y="65" width="90" height="38" fill="#5c3826" stroke="#24140e" stroke-width="2"/>
+            <rect x="105" y="48" width="30" height="20" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+            <rect x="108" y="51" width="24" height="14" fill="#38bdf8" opacity="0.3"/>
+            <g transform="translate(108, 50)">
+              <rect width="24" height="24" fill="#042f2e" rx="2"/>
+              <rect x="4" y="2" width="16" height="6" fill="#172554"/>
+              <rect x="4" y="8" width="16" height="10" fill="#fbcfe8"/>
+              <rect x="6" y="10" width="3" height="3" fill="#1e293b"/>
+              <rect x="14" y="10" width="3" height="3" fill="#1e293b"/>
+              <rect x="3" y="16" width="18" height="8" fill="#047857"/>
+            </g>
+            <rect x="80" y="125" width="80" height="16" fill="#000" stroke="#334155" rx="2"/>
+            <text x="120" y="136" font-size="7.5" fill="#fff" font-weight="bold" text-anchor="middle">HR &amp; COMPLIANCE</text>
+          </g>
+
+          <g class="office-room-hotspot" id="hotspot-victor" onclick="handleRoomClick('victor_office')">
+            <rect x="510" y="20" width="150" height="42" fill="url(#cityDusk)" stroke="#475569" stroke-width="2"/>
+            <rect x="520" y="32" width="20" height="30" fill="#0f172a"/>
+            <rect x="548" y="24" width="28" height="38" fill="#1e293b"/>
+            <rect x="585" y="30" width="18" height="32" fill="#0f172a"/>
+            <rect x="610" y="22" width="32" height="40" fill="#1e293b"/>
+            <circle cx="558" cy="30" r="1.5" fill="#fbbf24"/>
+            <circle cx="566" cy="38" r="1.5" fill="#fbbf24"/>
+            <circle cx="620" cy="28" r="1.5" fill="#38bdf8"/>
+            <rect x="645" y="70" width="25" height="60" fill="#2d1b16" stroke="#18110e"/>
+            <rect x="495" y="70" width="16" height="16" fill="#78350f"/>
+            <circle cx="503" cy="66" r="9" fill="#10b981"/>
+            <rect x="525" y="75" width="105" height="42" fill="#3b1f14" stroke="#18110e" stroke-width="2"/>
+            <rect x="540" y="58" width="26" height="18" fill="#0f172a" stroke="#fbbf24" stroke-width="1.2"/>
+            <rect x="575" y="58" width="26" height="18" fill="#0f172a" stroke="#fbbf24" stroke-width="1.2"/>
+            <g transform="translate(565, 58)">
+              <rect width="24" height="24" fill="#18181b" rx="2"/>
+              <rect x="4" y="2" width="16" height="6" fill="#71717a"/>
+              <rect x="4" y="8" width="16" height="10" fill="#fcd34d"/>
+              <rect x="6" y="10" width="3" height="3" fill="#18181b"/>
+              <rect x="14" y="10" width="3" height="3" fill="#18181b"/>
+              <rect x="3" y="16" width="18" height="8" fill="#1e1b4b"/>
+              <rect x="10" y="16" width="4" height="8" fill="#dc2626"/>
+            </g>
+            <rect x="520" y="135" width="105" height="16" fill="#000" stroke="#334155" rx="2"/>
+            <text x="572" y="146" font-size="7.5" fill="#fff" font-weight="bold" text-anchor="middle">HIRING MANAGER'S OFFICE</text>
+          </g>
+
+          <g class="office-room-hotspot" id="hotspot-breakroom" onclick="handleRoomClick('break_room')">
+            <rect x="235" y="195" width="28" height="65" fill="#7f1d1d" stroke="#000" stroke-width="1.5"/>
+            <rect x="240" y="202" width="18" height="32" fill="#0f172a" stroke="#f43f5e" stroke-width="1"/>
+            <circle cx="245" cy="210" r="1.5" fill="#fbbf24"/>
+            <circle cx="252" cy="210" r="1.5" fill="#38bdf8"/>
+            <circle cx="245" cy="222" r="1.5" fill="#34d399"/>
+            <circle cx="350" cy="275" r="28" fill="#3b1f14" stroke="#18110e" stroke-width="2"/>
+            <circle cx="350" cy="275" r="6" fill="#10b981"/>
+            <circle cx="316" cy="275" r="10" fill="#0f172a"/>
+            <circle cx="384" cy="275" r="10" fill="#0f172a"/>
+            <g transform="translate(290, 240)">
+              <rect width="22" height="26" fill="#090d16" rx="2"/>
+              <rect x="4" y="2" width="14" height="6" fill="#334155"/>
+              <rect x="4" y="8" width="14" height="10" fill="#fde047"/>
+              <rect x="6" y="10" width="3" height="3" fill="#0f172a"/>
+              <rect x="13" y="10" width="3" height="3" fill="#0f172a"/>
+              <rect x="2" y="16" width="18" height="10" fill="#0284c7"/>
+            </g>
+            <rect x="310" y="325" width="80" height="16" fill="#000" stroke="#334155" rx="2"/>
+            <text x="350" y="336" font-size="7.5" fill="#fff" font-weight="bold" text-anchor="middle">OFFICE BREAK ROOM</text>
+          </g>
+
+          <g class="office-room-hotspot" id="hotspot-interview" onclick="handleRoomClick('interview_room')">
+            <line x1="20" y1="190" x2="210" y2="190" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4,4"/>
+            <rect x="30" y="210" width="16" height="16" fill="#78350f"/>
+            <circle cx="38" cy="206" r="9" fill="#10b981"/>
+            <rect x="75" y="240" width="70" height="42" fill="#5c3826" stroke="#24140e" stroke-width="2"/>
+            <circle cx="55" cy="261" r="10" fill="#0284c7" stroke="#000"/>
+            <circle cx="165" cy="261" r="10" fill="#be185d" stroke="#000"/>
+            <rect x="55" y="200" width="115" height="16" fill="#000" stroke="#334155" rx="2"/>
+            <text x="112" y="211" font-size="7.5" fill="#fff" font-weight="bold" text-anchor="middle">CANDIDATE INTERVIEW ROOM</text>
+          </g>
+
+          <g class="office-room-hotspot" id="hotspot-conference" onclick="handleRoomClick('meeting_room')">
+            <rect x="490" y="190" width="190" height="170" fill="url(#blueCarpet)"/>
+            <rect x="525" y="195" width="90" height="32" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+            <polyline points="535,218 555,212 575,216 595,206 605,202" fill="none" stroke="#dc2626" stroke-width="2"/>
+            <rect x="645" y="210" width="16" height="16" fill="#78350f"/>
+            <circle cx="653" cy="206" r="9" fill="#10b981"/>
+            <rect x="520" y="250" width="100" height="45" fill="#3b1f14" stroke="#18110e" stroke-width="2" rx="4"/>
+            <circle cx="535" cy="242" r="7" fill="#1e293b"/>
+            <circle cx="570" cy="242" r="7" fill="#1e293b"/>
+            <circle cx="605" cy="242" r="7" fill="#1e293b"/>
+            <circle cx="535" cy="303" r="7" fill="#1e293b"/>
+            <circle cx="570" cy="303" r="7" fill="#1e293b"/>
+            <circle cx="605" cy="303" r="7" fill="#1e293b"/>
+            <rect x="530" y="330" width="120" height="16" fill="#000" stroke="#334155" rx="2"/>
+            <text x="590" y="341" font-size="7.5" fill="#fff" font-weight="bold" text-anchor="middle">BOARDROOM / MEETING ROOM</text>
+          </g>
+
+          <g class="office-room-hotspot" id="hotspot-desk" onclick="handleRoomClick('recruiter_desk')">
+            <rect x="255" y="35" width="60" height="30" fill="#5c3826" stroke="#24140e" stroke-width="1.5"/>
+            <rect x="265" y="22" width="18" height="14" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+            <rect x="267" y="24" width="14" height="10" fill="#38bdf8" opacity="0.3"/>
+            <rect x="248" y="75" width="76" height="14" fill="#000" stroke="#334155" rx="2"/>
+            <text x="286" y="85" font-size="7" fill="#fff" font-weight="bold" text-anchor="middle">RECRUITER DESK</text>
+          </g>
+
+          <g id="sahanaWorldCharacter" transform="translate(340, 115)">
+            <g class="sahana-indicator-arrow">
+              <polygon points="12,0 6,8 18,8" fill="#facc15" stroke="#000" stroke-width="0.8"/>
+            </g>
+            <g transform="translate(0, 10)">
+              <rect x="4" y="0" width="16" height="8" fill="#2d1b16"/>
+              <rect x="2" y="8" width="20" height="12" fill="#f8cfb5"/>
+              <rect x="5" y="11" width="3" height="3" fill="#1e1b4b"/>
+              <rect x="16" y="11" width="3" height="3" fill="#1e1b4b"/>
+              <rect x="10" y="16" width="4" height="2" fill="#b91c1c"/>
+              <rect x="2" y="20" width="20" height="12" fill="#f8fafc"/>
+              <rect x="6" y="32" width="5" height="10" fill="#1e293b"/>
+              <rect x="13" y="32" width="5" height="10" fill="#1e293b"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIALOGUE -->
+  <section class="screen-view" id="screen-dialogue">
+    <div class="screen-header-row">
+      <div class="screen-title-block">
+        <span class="screen-title-text" id="dialogueRoomTitle">Conversation</span>
+        <span class="screen-subtitle-text">Listen closely — everyone has an angle.</span>
+      </div>
+      <button class="retro-btn ghost" onclick="navigateTo('floorplan')">← BACK TO FLOORPLAN</button>
+    </div>
+    <div class="dialogue-screen-stage">
+      <div class="dialogue-portrait-row">
+        <div class="dialogue-portrait-frame" id="dialoguePortraitFrame"></div>
+      </div>
+      <div class="dialogue-speech-box">
+        <div class="dialogue-speaker-name" id="dialogueSpeakerName">—</div>
+        <div class="dialogue-speech-text" id="dialogueSpeechText">…</div>
+      </div>
+      <div class="dialogue-progress-dots" id="dialogueProgressDots"></div>
+      <div class="dialogue-continue-row">
+        <button class="retro-btn accent" id="dialogueContinueBtn" onclick="advanceDialogue()">CONTINUE ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CASE BOARD -->
+  <section class="screen-view" id="screen-caseboard">
+    <div class="screen-header-row">
+      <div class="screen-title-block">
+        <span class="screen-title-text">📌 Case Board</span>
+        <span class="screen-subtitle-text">Undiscovered evidence unlocks as you explore, talk and interview.</span>
+      </div>
+      <button class="retro-btn ghost" onclick="navigateTo('office')">← BACK TO OFFICE</button>
+    </div>
+    <div class="candidate-tab-row" id="caseboardTabRow"></div>
+    <div class="game-panel-box">
+      <div id="caseboardOverview"></div>
+      <div class="panel-header-row">
+        <span class="panel-title-text" id="caseBoardHeader">CASE BOARD</span>
+        <span class="panel-counter-badge" id="caseBoardCounter">0 / 0 FOUND</span>
+      </div>
+      <div class="caseboard-columns-grid" id="caseboardColumns"></div>
+      <div class="worksample-request-row" id="worksampleRequestRow">
+        <span>🔍 Work samples haven't been reviewed for this candidate yet.</span>
+        <button class="retro-btn" id="worksampleRequestBtn" onclick="requestWorkSample()">REQUEST REVIEW (−1 ACTION)</button>
+      </div>
+      <div class="caseboard-legend-row">
+        <div style="font-size:0.58rem;font-weight:800;color:var(--retro-text-dim);">STATUS</div>
+        <div class="legend-item"><span class="legend-dot verified"></span> Verified</div>
+        <div class="legend-item"><span class="legend-dot unverified"></span> Unverified</div>
+        <div class="legend-item"><span class="legend-dot contradictory"></span> Contradictory</div>
+        <div class="legend-item"><span class="legend-dot subjective"></span> Subjective</div>
+      </div>
+      <div class="legend-row-2">
+        <span><b style="color:#fff;">FACT</b> = independently checkable record</span>
+        <span><b style="color:#fff;">OPINION</b> = someone's judgment call</span>
+        <span><b style="color:#fff;">ASSUMPTION</b> = inferred, not confirmed</span>
+        <span>⚠️ = a known bias risk attached to this evidence</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERVIEW -->
+  <section class="screen-view" id="screen-interview">
+    <div class="screen-header-row">
+      <div class="screen-title-block">
+        <span class="screen-title-text">🎙️ Candidate Interview Room</span>
+        <span class="screen-subtitle-text" id="interviewSubtitle">Choose a candidate to interview.</span>
+      </div>
+      <button class="retro-btn ghost" onclick="navigateTo('office')">← BACK TO OFFICE</button>
+    </div>
+
+    <div id="interviewSelectView" class="interview-candidate-grid"></div>
+
+    <div id="interviewStageView" style="display:none; flex-direction:column; gap:10px;">
+      <div class="screen-header-row" style="margin:0;">
+        <button class="retro-btn ghost" onclick="showInterviewSelect()">← CHANGE CANDIDATE</button>
+      </div>
+      <div class="game-panel-box">
+        <div class="panel-header-row">
+          <span class="panel-title-text" id="interviewCandidateHeader">INTERVIEW</span>
+        </div>
+        <div class="interview-dialogue-stage">
+          <div class="candidate-bust-frame" id="candidateBustFrame"></div>
+          <div class="interview-speech-bubble">
+            <div class="interview-speaker-name" id="interviewSpeakerName">—</div>
+            <div class="interview-speech-text" id="interviewSpeechText">…</div>
+          </div>
+        </div>
+        <div class="interview-conversation-log" id="interviewConversationLog"></div>
+        <div style="font-size:0.68rem;font-weight:800;color:var(--retro-blue);margin-top:10px;">WHAT WILL YOU ASK?</div>
+        <div class="interview-choices-list" id="interviewChoicesList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOARDROOM -->
+  <section class="screen-view" id="screen-boardroom">
+    <div class="screen-header-row">
+      <div class="screen-title-block">
+        <span class="screen-title-text">⚖️ Final Boardroom</span>
+        <span class="screen-subtitle-text">The hiring committee deliberates.</span>
+      </div>
+      <button class="retro-btn ghost" onclick="navigateTo('office')">← BACK TO OFFICE</button>
+    </div>
+
+    <div id="boardroomDeliberationView">
+      <div class="dialogue-screen-stage">
+        <div class="dialogue-portrait-row">
+          <div class="dialogue-portrait-frame" id="boardroomPortraitFrame"></div>
+        </div>
+        <div class="dialogue-speech-box">
+          <div class="dialogue-speaker-name" id="boardroomSpeakerName">—</div>
+          <div class="dialogue-speech-text" id="boardroomSpeechText">…</div>
+        </div>
+        <div class="dialogue-progress-dots" id="boardroomProgressDots"></div>
+        <div class="dialogue-continue-row">
+          <button class="retro-btn accent" id="boardroomContinueBtn" onclick="advanceBoardroom()">CONTINUE ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="boardroomDecisionView" style="display:none; flex-direction:column; gap:12px;">
+      <div class="game-panel-box">
+        <div class="panel-header-row"><span class="panel-title-text">EVIDENCE SUMMARY</span></div>
+        <div class="evidence-summary-grid" id="evidenceSummaryGrid"></div>
+      </div>
+      <div class="game-panel-box">
+        <div class="panel-header-row"><span class="panel-title-text">MAKE YOUR RECOMMENDATION</span></div>
+        <div class="decision-btn-row" id="decisionBtnRow"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENDING / FINAL REPORT -->
+  <section class="screen-view" id="screen-ending">
+    <div class="screen-header-row">
+      <div class="screen-title-block">
+        <span class="screen-title-text" id="endingHeaderText">FINAL REPORT</span>
+        <span class="screen-subtitle-text">Everyone thinks they're objective. Here's what you actually found.</span>
+      </div>
+    </div>
+
+    <div class="game-panel-box">
+      <div class="panel-header-row"><span class="panel-title-text">FINAL DECISION</span></div>
+      <div class="ending-mini-blurb" id="endingBlurbText"></div>
+      <div class="ending-mini-blurb" id="decisionExplanationText" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="game-panel-box">
+      <div class="panel-header-row"><span class="panel-title-text">CANDIDATE COMPARISON</span></div>
+      <div id="comparisonTableWrap" style="overflow-x:auto;"></div>
+    </div>
+
+    <div class="game-panel-box">
+      <div class="panel-header-row"><span class="panel-title-text">THEORIES &amp; HYPOTHESES TESTED</span></div>
+      <div id="hypothesesWrap"></div>
+    </div>
+
+    <div class="game-panel-box">
+      <div class="panel-header-row"><span class="panel-title-text">BIASES ENCOUNTERED</span></div>
+      <div id="biasesWrap"></div>
+    </div>
+
+    <div class="game-panel-box">
+      <div class="panel-header-row"><span class="panel-title-text">INVESTIGATION &amp; DECISION LOG — DAY 1–5</span></div>
+      <div id="activityLogWrap"></div>
+    </div>
+
+    <div class="game-panel-box">
+      <div class="panel-header-row"><span class="panel-title-text">EVIDENCE COLLECTED</span></div>
+      <div id="evidenceCollectedWrap"></div>
+    </div>
+
+    <div class="game-panel-box">
+      <div class="panel-header-row"><span class="panel-title-text">SOURCES CONSULTED</span></div>
+      <div id="sourcesWrap" class="ending-mini-blurb"></div>
+    </div>
+
+    <div class="game-panel-box">
+      <div class="panel-header-row"><span class="panel-title-text">YOUR RECRUITER PROFILE</span></div>
+      <div class="profile-bars-list" id="profileBarsList"></div>
+      <div class="score-impact-split">
+        <div class="appraisal-score-box">
+          <span style="font-size:0.6rem;color:var(--retro-text-dim);font-weight:800;">APPRAISAL SCORE</span>
+          <span class="appraisal-score-num" id="appraisalScoreNum">0 / 100</span>
+        </div>
+        <div class="team-impact-box" id="teamImpactBox"></div>
+      </div>
+    </div>
+
+    <div class="game-panel-box">
+      <div class="panel-header-row"><span class="panel-title-text">TEAM IMPACT</span></div>
+      <div class="relationships-list" id="finalRelationshipsList"></div>
+    </div>
+
+    <div class="profile-btn-row">
+      <button class="retro-btn accent" onclick="restartSimulation()">PLAY AGAIN</button>
+    </div>
+  </section>
+
+</main>
+
+<div class="window-overlay-backdrop" id="workchatBackdrop" onclick="if(event.target===this) closeWorkchat();">
+  <div class="retro-window">
+    <div class="retro-window-titlebar">
+      <span class="retro-window-title">💬 WORKCHAT</span>
+      <span class="window-close-x" onclick="closeWorkchat()">✕</span>
+    </div>
+    <div class="retro-window-body" id="workchatFeedList"></div>
+  </div>
+</div>
+
+<footer class="bottom-global-footer">
+  <div class="footer-nav-item" id="navOffice" onclick="navigateTo('office')">
+    <span class="footer-icon">🏢</span>
+    <div class="footer-text-stack"><span class="footer-main-label">OFFICE</span><span class="footer-sub-label">Home Base</span></div>
+  </div>
+  <div class="footer-nav-item" id="navWorkchat" onclick="openWorkchat()">
+    <span class="footer-icon">💬</span>
+    <div class="footer-text-stack"><span class="footer-main-label">WORKCHAT</span><span class="footer-sub-label">Team Messages</span></div>
+  </div>
+  <div class="footer-nav-item" id="navFloorplan" onclick="navigateTo('floorplan')">
+    <span class="footer-icon">🧭</span>
+    <div class="footer-text-stack"><span class="footer-main-label">EXPLORE</span><span class="footer-sub-label">The Office</span></div>
+  </div>
+  <div class="footer-nav-item" id="navCaseboard" onclick="navigateTo('caseboard')">
+    <span class="footer-icon">📌</span>
+    <div class="footer-text-stack"><span class="footer-main-label">CASE BOARD</span><span class="footer-sub-label">Evidence</span></div>
+  </div>
+  <div class="footer-nav-item" id="navInterview" onclick="navigateTo('interview')">
+    <span class="footer-icon">🎙️</span>
+    <div class="footer-text-stack"><span class="footer-main-label">INTERVIEW</span><span class="footer-sub-label">Ask Questions</span></div>
+  </div>
+  <div class="footer-nav-item" id="navBoardroom" onclick="navigateTo('boardroom')">
+    <span class="footer-icon" id="footerBoardroomIcon">🔒</span>
+    <div class="footer-text-stack"><span class="footer-main-label">DECIDE</span><span class="footer-sub-label" id="footerBoardroomSub">Day 5</span></div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   THE HIRING ROOM — Game Engine v2
+   6 candidates • Day 1-5 gated progression • Multi-turn interviews
+   Detailed Case Board • Detailed Final Report
+   ============================================================ */
+
+class SoundEngine{
+  constructor(){this.ctx=null;this.enabled=true;}
+  init(){if(!this.ctx){const A=window.AudioContext||window.webkitAudioContext;if(A)this.ctx=new A();}if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume();}
+  _tone(type,f1,f2,dur,gainVal){
+    if(!this.enabled||!this.ctx)return;
+    try{
+      const osc=this.ctx.createOscillator(),gain=this.ctx.createGain();
+      osc.type=type; osc.frequency.setValueAtTime(f1,this.ctx.currentTime);
+      if(f2!==undefined) osc.frequency.exponentialRampToValueAtTime(f2,this.ctx.currentTime+dur*0.8);
+      gain.gain.setValueAtTime(gainVal,this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001,this.ctx.currentTime+dur);
+      osc.connect(gain);gain.connect(this.ctx.destination);
+      osc.start();osc.stop(this.ctx.currentTime+dur+0.02);
+    }catch(e){}
+  }
+  playClick(){this._tone('square',600,300,0.05,0.06);}
+  playClue(){this._tone('sine',440,880,0.25,0.07);}
+  playTension(){this._tone('sawtooth',140,60,0.45,0.12);}
+  playChime(notes){
+    if(!this.enabled||!this.ctx)return;
+    try{
+      notes.forEach((freq,i)=>{
+        const osc=this.ctx.createOscillator(),gain=this.ctx.createGain();
+        osc.type='sine';osc.frequency.setValueAtTime(freq,this.ctx.currentTime+i*0.08);
+        gain.gain.setValueAtTime(0.06,this.ctx.currentTime+i*0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001,this.ctx.currentTime+i*0.08+0.22);
+        osc.connect(gain);gain.connect(this.ctx.destination);
+        osc.start(this.ctx.currentTime+i*0.08);osc.stop(this.ctx.currentTime+i*0.08+0.24);
+      });
+    }catch(e){}
+  }
+  playHeartUp(){this.playChime([523.25,659.25,783.99,1046.50]);}
+  playDayTransition(){this.playChime([392.00,523.25,659.25,783.99]);}
+}
+const AudioSFX = new SoundEngine();
+document.addEventListener('click',()=>AudioSFX.init(),{once:true});
+
+/* ---------------- Sprites ---------------- */
+const SPRITES = {
+  sahanaPortrait: `<svg viewBox="0 0 100 100"><defs><linearGradient id="sahanaHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2d1b16"/><stop offset="100%" stop-color="#18110e"/></linearGradient><linearGradient id="sahanaSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8cfb5"/><stop offset="100%" stop-color="#e8b498"/></linearGradient></defs><path d="M22 30 Q12 55 18 90 Q30 95 38 85 Q30 50 32 35 Z" fill="url(#sahanaHair)"/><path d="M78 30 Q88 55 82 90 Q70 95 62 85 Q70 50 68 35 Z" fill="url(#sahanaHair)"/><path d="M26 88 L34 70 L66 70 L74 88 L80 100 L20 100 Z" fill="#1e293b"/><polygon points="42,70 50,86 36,86" fill="#f8fafc"/><polygon points="58,70 50,86 64,86" fill="#f8fafc"/><polygon points="50,84 45,100 55,100" fill="#0284c7"/><rect x="44" y="62" width="12" height="12" fill="url(#sahanaSkin)"/><path d="M30 38 Q30 70 50 72 Q70 70 70 38 Q70 20 50 20 Q30 20 30 38 Z" fill="url(#sahanaSkin)"/><ellipse cx="41" cy="46" rx="4.5" ry="5.5" fill="#1e1b4b"/><circle cx="42.5" cy="44.5" r="1.5" fill="#ffffff"/><ellipse cx="59" cy="46" rx="4.5" ry="5.5" fill="#1e1b4b"/><circle cx="60.5" cy="44.5" r="1.5" fill="#ffffff"/><path d="M36 39 Q41 36 46 38" stroke="#2d1b16" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M54 38 Q59 36 64 39" stroke="#2d1b16" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M46 58 Q50 62 54 58" stroke="#b91c1c" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M28 32 Q36 12 50 12 Q64 12 72 32 Q62 24 50 26 Q38 24 28 32 Z" fill="url(#sahanaHair)"/></svg>`,
+  marcusPortrait: `<svg viewBox="0 0 100 100"><path d="M25 85 L35 68 L65 68 L75 85 L82 100 L18 100 Z" fill="#1e1b4b"/><polygon points="44,68 50,84 38,84" fill="#ffffff"/><polygon points="56,68 50,84 62,84" fill="#ffffff"/><rect x="44" y="58" width="12" height="12" fill="#fed7aa"/><path d="M32 35 Q32 65 50 68 Q68 65 68 35 Q68 18 50 18 Q32 18 32 35 Z" fill="#fed7aa"/><path d="M28 28 Q34 10 50 10 Q66 10 72 28 Q64 20 50 20 Q36 20 28 28 Z" fill="#18181b"/><ellipse cx="42" cy="42" rx="4" ry="4" fill="#18181b"/><ellipse cx="58" cy="42" rx="4" ry="4" fill="#18181b"/><path d="M45 54 Q50 58 55 54" stroke="#78350f" stroke-width="1.8" fill="none"/></svg>`,
+  davidPortrait: `<svg viewBox="0 0 100 100"><path d="M25 85 L35 68 L65 68 L75 85 L82 100 L18 100 Z" fill="#78350f"/><polygon points="44,68 50,84 38,84" fill="#f1f5f9"/><polygon points="56,68 50,84 62,84" fill="#f1f5f9"/><rect x="44" y="58" width="12" height="12" fill="#e8b498"/><path d="M32 35 Q32 65 50 68 Q68 65 68 35 Q68 18 50 18 Q32 18 32 35 Z" fill="#e8b498"/><path d="M28 26 Q34 12 50 12 Q66 12 72 26 Q64 18 50 19 Q36 18 28 26 Z" fill="#3f2a1d"/><ellipse cx="42" cy="42" rx="4" ry="4" fill="#3f2a1d"/><ellipse cx="58" cy="42" rx="4" ry="4" fill="#3f2a1d"/><path d="M45 54 Q50 57 55 54" stroke="#78350f" stroke-width="1.8" fill="none"/></svg>`,
+  chloePortrait: `<svg viewBox="0 0 100 100"><path d="M25 85 L35 68 L65 68 L75 85 L82 100 L18 100 Z" fill="#701a3d"/><polygon points="44,68 50,84 38,84" fill="#fbcfe8"/><polygon points="56,68 50,84 62,84" fill="#fbcfe8"/><rect x="44" y="58" width="12" height="12" fill="#f8cfb5"/><path d="M32 35 Q32 65 50 68 Q68 65 68 35 Q68 18 50 18 Q32 18 32 35 Z" fill="#f8cfb5"/><path d="M27 30 Q34 10 50 10 Q66 10 73 30 Q64 18 50 20 Q36 18 27 30 Z" fill="#5b2117"/><path d="M27 30 Q22 55 28 82" stroke="#5b2117" stroke-width="7" fill="none"/><path d="M73 30 Q78 55 72 82" stroke="#5b2117" stroke-width="7" fill="none"/><ellipse cx="42" cy="42" rx="4" ry="4" fill="#5b2117"/><ellipse cx="58" cy="42" rx="4" ry="4" fill="#5b2117"/><circle cx="66" cy="52" r="1.4" fill="#facc15"/><path d="M45 54 Q50 59 55 54" stroke="#be185d" stroke-width="1.8" fill="none"/></svg>`,
+  elenaPortrait: `<svg viewBox="0 0 100 100"><path d="M25 85 L35 68 L65 68 L75 85 L82 100 L18 100 Z" fill="#f1f5f9"/><polygon points="44,68 50,84 38,84" fill="#e2e8f0"/><polygon points="56,68 50,84 62,84" fill="#e2e8f0"/><rect x="44" y="58" width="12" height="12" fill="#f4d9c6"/><path d="M32 35 Q32 65 50 68 Q68 65 68 35 Q68 18 50 18 Q32 18 32 35 Z" fill="#f4d9c6"/><path d="M28 28 Q34 12 50 12 Q66 12 72 28 Q68 20 62 34 Q58 20 50 20 Q42 20 38 34 Q32 20 28 28 Z" fill="#44403c"/><ellipse cx="42" cy="42" rx="4" ry="4" fill="#292524"/><ellipse cx="58" cy="42" rx="4" ry="4" fill="#292524"/><rect x="34" y="38" width="16" height="9" fill="none" stroke="#334155" stroke-width="1.2"/><rect x="50" y="38" width="16" height="9" fill="none" stroke="#334155" stroke-width="1.2"/><path d="M46 55 Q50 57 54 55" stroke="#78350f" stroke-width="1.5" fill="none"/></svg>`,
+  priyaPortrait: `<svg viewBox="0 0 100 100"><path d="M25 85 L35 68 L65 68 L75 85 L82 100 L18 100 Z" fill="#4c1d95"/><polygon points="44,68 50,84 38,84" fill="#ede9fe"/><polygon points="56,68 50,84 62,84" fill="#ede9fe"/><rect x="44" y="58" width="12" height="12" fill="#e8b498"/><path d="M32 35 Q32 65 50 68 Q68 65 68 35 Q68 18 50 18 Q32 18 32 35 Z" fill="#e8b498"/><path d="M27 30 Q34 10 50 10 Q66 10 73 30 Q64 18 50 19 Q36 18 27 30 Z" fill="#1c1917"/><path d="M27 30 Q23 58 30 88" stroke="#1c1917" stroke-width="7" fill="none"/><path d="M73 30 Q77 58 70 88" stroke="#1c1917" stroke-width="7" fill="none"/><ellipse cx="42" cy="42" rx="4" ry="4" fill="#1c1917"/><ellipse cx="58" cy="42" rx="4" ry="4" fill="#1c1917"/><circle cx="50" cy="49" r="1.4" fill="#be185d"/><path d="M45 55 Q50 60 55 55" stroke="#b91c1c" stroke-width="1.8" fill="none"/></svg>`,
+  jordanPortrait: `<svg viewBox="0 0 100 100"><path d="M25 85 L35 68 L65 68 L75 85 L82 100 L18 100 Z" fill="#0f172a"/><polygon points="44,68 50,84 38,84" fill="#f1f5f9"/><polygon points="56,68 50,84 62,84" fill="#f1f5f9"/><rect x="44" y="58" width="12" height="12" fill="#fbcfa1"/><path d="M32 35 Q32 65 50 68 Q68 65 68 35 Q68 18 50 18 Q32 18 32 35 Z" fill="#fbcfa1"/><path d="M28 27 Q34 12 50 12 Q66 12 72 27 Q62 19 50 20 Q38 19 28 27 Z" fill="#57534e"/><ellipse cx="42" cy="42" rx="4" ry="4" fill="#292524"/><ellipse cx="58" cy="42" rx="4" ry="4" fill="#292524"/><path d="M38 35 Q43 32 47 35" stroke="#292524" stroke-width="2" fill="none"/><path d="M53 35 Q57 32 62 35" stroke="#292524" stroke-width="2" fill="none"/><path d="M44 55 L56 55" stroke="#78350f" stroke-width="1.8"/></svg>`,
+  faces: {
+    victor: `<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#18181b"/><rect x="8" y="4" width="16" height="6" fill="#71717a"/><rect x="8" y="10" width="16" height="10" fill="#fcd34d"/><rect x="10" y="13" width="3" height="3" fill="#18181b"/><rect x="19" y="13" width="3" height="3" fill="#18181b"/><rect x="13" y="18" width="6" height="2" fill="#78350f"/><rect x="6" y="20" width="20" height="12" fill="#1e1b4b"/><rect x="14" y="20" width="4" height="10" fill="#dc2626"/></svg>`,
+    riya: `<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#042f2e"/><rect x="8" y="4" width="16" height="8" fill="#172554"/><rect x="8" y="12" width="16" height="10" fill="#fbcfe8"/><rect x="10" y="14" width="3" height="3" fill="#1e293b"/><rect x="19" y="14" width="3" height="3" fill="#1e293b"/><rect x="14" y="18" width="4" height="2" fill="#be185d"/><rect x="6" y="22" width="20" height="10" fill="#047857"/></svg>`,
+    alex: `<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#090d16"/><rect x="8" y="4" width="16" height="6" fill="#334155"/><rect x="8" y="10" width="16" height="10" fill="#fde047"/><rect x="10" y="13" width="3" height="3" fill="#0f172a"/><rect x="19" y="13" width="3" height="3" fill="#0f172a"/><rect x="13" y="18" width="6" height="2" fill="#475569"/><rect x="6" y="20" width="20" height="12" fill="#0f172a"/><rect x="13" y="20" width="6" height="12" fill="#6366f1"/></svg>`,
+    novis: `<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#1e293b"/><rect x="8" y="4" width="16" height="6" fill="#64748b"/><rect x="8" y="10" width="16" height="10" fill="#fed7aa"/><rect x="10" y="13" width="3" height="3" fill="#0f172a"/><rect x="19" y="13" width="3" height="3" fill="#0f172a"/><rect x="13" y="18" width="6" height="2" fill="#ea580c"/><rect x="6" y="20" width="20" height="12" fill="#0369a1"/></svg>`,
+    sam: `<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#1c1917"/><rect x="8" y="4" width="16" height="6" fill="#d97706"/><rect x="8" y="10" width="16" height="10" fill="#fed7aa"/><rect x="10" y="13" width="3" height="3" fill="#0f172a"/><rect x="19" y="13" width="3" height="3" fill="#0f172a"/><rect x="13" y="18" width="6" height="2" fill="#ea580c"/><rect x="6" y="20" width="20" height="12" fill="#e11d48"/></svg>`
+  }
+};
+const PORTRAIT_SVGS = {
+  marcus: SPRITES.marcusPortrait, david: SPRITES.davidPortrait, chloe: SPRITES.chloePortrait,
+  elena: SPRITES.elenaPortrait, priya: SPRITES.priyaPortrait, jordan: SPRITES.jordanPortrait
+};
+
+/* ---------------- Bias type reference ---------------- */
+const BIAS_TYPE_INFO = {
+  "Anchoring & Primacy Effect": "Over-weighting the first striking number or claim you encounter.",
+  "Prestige & Pedigree Bias": "Favoring brand-name schools or employers over demonstrated competence.",
+  "Affinity & Similarity Bias": "Trusting people who resemble you or your existing team more readily.",
+  "Halo & Horn Effect": "Letting one strong (or weak) trait color the entire evaluation.",
+  "Fundamental Attribution Error": "Reading friction as a personal character flaw rather than situational rigor."
+};
+function labelForType(t){ return t==='fact' ? 'FACT' : (t==='opinion' ? 'OPINION' : 'ASSUMPTION'); }
+
+/* ---------------- Core Game Data ---------------- */
+const CANDIDATE_KEYS = ['marcus','david','chloe','elena','priya','jordan'];
+const ROOM_SCENE_KEYS = ['hr_office','victor_office','break_room'];
+
+const RELATIONSHIPS_DATA = [
+  { id: "victor", name: "VICTOR VANCE", role: "Hiring Manager", trust: 4, influence: 4 },
+  { id: "riya", name: "RIYA SEN", role: "HR Business Partner", trust: 3, influence: 3 },
+  { id: "alex", name: "ALEX RIVERA", role: "Lead Architect", trust: 2, influence: 4 },
+  { id: "novis", name: "NOVIS", role: "Recruiter Mentor", trust: 4, influence: 2 },
+  { id: "sam", name: "SAM TAYLOR", role: "Recruiter", trust: 5, influence: 5 }
+];
+
+function ev(id,title,status,text,source,evidenceType,biasFlag){
+  return { id, title, status, text, source, evidenceType, biasFlag: biasFlag||null, discovered:false };
+}
+
+const CANDIDATES_DATA = {
+  marcus: {
+    id:"marcus", name:"Marcus Li", title:"Head of Growth & Product",
+    pedigree:"University of Michigan • Fast-Paced Scaleup",
+    tags:["Metric-Driven","High Charisma","4 Jobs / 5 Yrs"],
+    summary:"Confident growth operator with an eye-catching revenue number and a track record of fast job changes.",
+    speech:"\u201CI led a 180% ARR growth strategy over the last three years.\u201D",
+    hypothesis:"Marcus's growth numbers reflect his personal leadership, not just his team's effort.",
+    decisionRationale:"His headline metric was verified, but his interview deflected on specifics and his references were split.",
+    interviewQuestions: [
+      { id:'m-q1', text:"What specifically was your contribution to that 180% growth?", response:"\u201CI set the strategy — the team executed the campaigns.\u201D", psych:{prestigeBias:1}, unlockItemId:'m-int-1' },
+      { id:'m-q2', text:"Why have you changed jobs four times in five years?", response:"\u201CEvery move was a rapid promotion, not an exit.\u201D", psych:{evidenceSeeking:2}, unlockItemId:'m-int-2' },
+      { id:'m-q2f', text:"Would your last two managers describe it the same way?", response:"He pauses. \u201CYou'd have to ask them.\u201D", psych:{evidenceSeeking:2}, unlockItemId:'m-int-3', prereq:'m-q2' },
+      { id:'m-q3', text:"Walk me through the database architecture behind that growth.", response:"\u201CThat part was mostly delegated to the engineering team.\u201D", psych:{evidenceSeeking:1}, unlockItemId:'m-int-4' }
+    ],
+    caseBoard:{
+      experience:[
+        ev('m-exp-1','180% ARR Growth Claim','verified','Verified financial metric via SEC filing cross-check.','SEC filing cross-check','fact'),
+        ev('m-exp-2','4 Jobs in 5 Years','contradictory','Victor calls it disloyal; Alex calls them rapid promotions.','Team commentary (Victor & Alex)','opinion',{type:'Anchoring & Primacy Effect',note:'the growth number anchors the read on his job-hopping'})
+      ],
+      interview:[
+        ev('m-int-1','Credits Himself for Team Wins','unverified','Took sole credit for a strategy the team executed.','Live interview','opinion'),
+        ev('m-int-2','"Rapid Promotions" Framing','contradictory','His framing of job changes conflicts with HR notes.','Live interview','opinion'),
+        ev('m-int-3','Declined to Confirm With Managers','contradictory','Hesitated when asked if past managers would agree.','Live interview','assumption',{type:'Anchoring & Primacy Effect',note:'confident delivery, unconfirmed substance'}),
+        ev('m-int-4','Delegated Technical Depth','unverified','Database architecture was delegated to junior engineers.','Live interview','fact')
+      ],
+      references:[
+        ev('m-ref-1','High Performer','subjective','Alex vouches for his raw execution velocity.','Alex Rivera (colleague reference)','opinion',{type:'Affinity & Similarity Bias',note:'Alex and Marcus share a fast-mover working style'}),
+        ev('m-ref-2','Hard to Work With','contradictory','HR reference noted sprint friction and team fatigue.','Riya Sen (HR reference notes)','opinion')
+      ],
+      workSamples:[
+        ev('m-ws-1','PRD Quality: 94/100','verified','Clean technical PRD evaluated by senior architect.','Senior architect review','fact'),
+        ev('m-ws-2','DB Spec Unverified','unverified','Database schema design was delegated to junior engineers.','Case board request','fact')
+      ]
+    },
+    endingBlurb:"You hired Marcus Li. His growth metric was real, but his interview deflected under scrutiny and his references were split. You were drawn to velocity and confidence — worth asking whether the evidence supported the story, or just decorated it."
+  },
+  david: {
+    id:"david", name:"David Vance", title:"Principal Product Manager",
+    pedigree:"Oregon State University • 12 yrs Scaleup Grinder",
+    tags:["State College","Hands-On Builder","Engineer Favourite"],
+    summary:"Pragmatic, quiet operator with 12 years of verified execution and no brand-name degree.",
+    speech:"\u201CI focus on HIPAA-compliant architecture and engineering reliability above all else.\u201D",
+    hypothesis:"David's lack of a prestigious degree has no bearing on his execution quality.",
+    decisionRationale:"His claims were independently verified and engineers rated him highly; his only weakness was self-reported, not observed.",
+    interviewQuestions:[
+      { id:'d-q1', text:"Walk me through how you cut patient onboarding drop-off by 42%.", response:"He pulls up real cohort data without missing a beat.", psych:{evidenceSeeking:2}, unlockItemId:'d-int-1' },
+      { id:'d-q2', text:"How do you handle executive boardroom presentations?", response:"\u201CI'm quieter than Victor might like — I let the PRD numbers talk.\u201D", psych:{prestigeBias:1}, unlockItemId:'d-int-2' },
+      { id:'d-q2f', text:"Does that quietness ever cost you influence?", response:"\u201CSometimes. But the data usually wins the room eventually.\u201D", psych:{evidenceSeeking:1}, unlockItemId:'d-int-3', prereq:'d-q2' },
+      { id:'d-q3', text:"What architectural compromises did you reject to safeguard compliance?", response:"A detailed, technical answer — clearly lived experience, not talking points.", psych:{evidenceSeeking:2}, unlockItemId:'d-int-4' }
+    ],
+    caseBoard:{
+      experience:[
+        ev('d-exp-1','12 Yrs Health Software','verified','Deep, verifiable track record across enterprise scaleups.','Resume + reference cross-check','fact'),
+        ev('d-exp-2','State College Pedigree','subjective','Victor flagged the lack of Stanford/Ivy League branding.','Resume','fact',{type:'Prestige & Pedigree Bias',note:'used against him despite being irrelevant to output'})
+      ],
+      interview:[
+        ev('d-int-1','Verified Drop-off Fix','verified','Live cohort data supporting the 42% claim.','Live interview + shared dashboard','fact'),
+        ev('d-int-2','Self-Aware About Presence','subjective','Admits he is quieter in the boardroom than Victor prefers.','Live interview','opinion',{type:'Halo & Horn Effect',note:'quiet delivery risks being read as weak leadership'}),
+        ev('d-int-3','Leans on Data Over Charisma','subjective','Prefers letting PRD numbers carry the argument.','Live interview','opinion'),
+        ev('d-int-4','Detailed Compliance Tradeoffs','verified','Specific, technical answer on compliance decisions.','Live interview','fact')
+      ],
+      references:[
+        ev('d-ref-1','Engineer Favourite','verified','Engineers consistently rate him 9.8/10 for clarity.','Internal engineering survey','fact'),
+        ev('d-ref-2','Executive Polish Debate','contradictory','Victor doubts his leadership presence under scrutiny.','Victor Vance (hiring manager opinion)','opinion',{type:'Halo & Horn Effect',note:'polish is being weighed above verified output'})
+      ],
+      workSamples:[
+        ev('d-ws-1','24-Page PRD: 96/100','verified','Independent architecture review score.','Independent architecture review','fact'),
+        ev('d-ws-2','HIPAA Audit Clean','verified','Zero clinical compliance defects recorded.','Compliance audit database','fact')
+      ]
+    },
+    endingBlurb:"You hired David Vance. You looked past the lack of a brand-name degree and let verified execution and engineer feedback carry the decision — a hire built on evidence rather than polish, resisting prestige bias."
+  },
+  chloe: {
+    id:"chloe", name:"Chloe Dubois", title:"Product Design Technologist",
+    pedigree:"Self-taught Bootcamp / Art School",
+    tags:["Non-Traditional Path","300k Verified Users","Boardroom Question Mark"],
+    summary:"Self-taught design technologist with strong verified clinical outcomes and an untested boardroom presence.",
+    speech:"\u201CI believe accessible design creates better clinical compliance and patient trust.\u201D",
+    hypothesis:"Chloe's non-traditional background is a liability in the boardroom.",
+    decisionRationale:"Her user outcomes were independently verified; the concern raised against her was speculative, not evidenced.",
+    interviewQuestions:[
+      { id:'c-q1', text:"Show me the live prototype of your clinical accessibility toolkit.", response:"She demos it live, screen reader and all — no slides needed.", psych:{evidenceSeeking:2}, unlockItemId:'c-int-1' },
+      { id:'c-q2', text:"How did 300k disabled patients adopt your system with zero churn?", response:"She walks through the telemetry dashboard herself.", psych:{evidenceSeeking:2}, unlockItemId:'c-int-2' },
+      { id:'c-q3', text:"How do you navigate complex enterprise regulatory committees?", response:"\u201CHonestly, that's not my strongest muscle yet.\u201D", psych:{prestigeBias:1}, unlockItemId:'c-int-3' },
+      { id:'c-q3f', text:"Is that something you're actively working on?", response:"\u201CYes — I've started shadowing Riya's compliance reviews.\u201D", psych:{evidenceSeeking:1}, unlockItemId:'c-int-4', prereq:'c-q3' }
+    ],
+    caseBoard:{
+      experience:[
+        ev('c-exp-1','300k Clinical Users','verified','Telemetric verification of 300,000 monthly active patients.','Product telemetry dashboard','fact'),
+        ev('c-exp-2','Non-Traditional Path','subjective','No corporate MBA; self-taught portfolio.','Resume','fact',{type:'Prestige & Pedigree Bias',note:'framed as a weakness without evidence it matters'})
+      ],
+      interview:[
+        ev('c-int-1','Live Working Prototype','verified','Demonstrated a functioning accessibility toolkit live.','Live demo','fact'),
+        ev('c-int-2','Telemetry-Backed Adoption','verified','Walked through real adoption and churn data.','Live interview + telemetry dashboard','fact'),
+        ev('c-int-3','Admits Boardroom Inexperience','subjective','Honest about being untested with enterprise committees.','Live interview','opinion',{type:'Affinity & Similarity Bias',note:'her honesty is being read through a "polished insider" norm'}),
+        ev('c-int-4','Actively Building That Skill','unverified','Says she is shadowing compliance reviews to improve.','Live interview','assumption')
+      ],
+      references:[
+        ev('c-ref-1','Clinical Rave Reviews','verified','Nurses and physicians reported 99.4% satisfaction.','Nurse/physician satisfaction survey','fact'),
+        ev('c-ref-2','Governance Question','contradictory','Victor fears she won\u2019t navigate corporate board politics.','Victor Vance (hiring manager opinion)','opinion',{type:'Affinity & Similarity Bias',note:'a status-based worry with no cited incident'})
+      ],
+      workSamples:[
+        ev('c-ws-1','Prototype Usability 99%','verified','Flawless accessibility benchmarks across 5 screen readers.','Accessibility benchmark audit','fact'),
+        ev('c-ws-2','Design System Specs','verified','Modular design tokens ready for immediate engineering build.','Engineering handoff review','fact')
+      ]
+    },
+    endingBlurb:"You hired Chloe Dubois. You consistently sought evidence, challenged assumptions, and resisted social and status pressure from the room. It was an unconventional call — but the evidence backed it up."
+  },
+  elena: {
+    id:"elena", name:"Dr. Elena Rostova", title:"Clinical Safety & Compliance Lead",
+    pedigree:"MD, Johns Hopkins • 9 yrs Clinical Informatics",
+    tags:["Clinical Rigor","Zero Safety Incidents","Blunt Communicator"],
+    summary:"Physician-turned-informaticist who refuses to ship ambiguous clinical logic — and whose directness has earned her a reputation.",
+    speech:"\u201CI will not approve a patient-facing flow I can't defend in front of a malpractice attorney.\u201D",
+    hypothesis:"Elena's directness in reviews reflects poor teamwork rather than domain rigor.",
+    decisionRationale:"Her caution has a clean safety record behind it; the 'difficult to work with' label traces to one anonymous survey, not a documented incident.",
+    interviewQuestions:[
+      { id:'e-q1', text:"Tell me about a time your caution slowed down a launch.", response:"She describes delaying a launch that turned out to prevent a real compliance incident.", psych:{evidenceSeeking:2}, unlockItemId:'e-int-1' },
+      { id:'e-q2', text:"Some colleagues found your reviews harsh. How do you respond to that?", response:"\u201CI'm direct about risk, not about people. The two get confused often.\u201D", psych:{evidenceSeeking:1}, unlockItemId:'e-int-2' },
+      { id:'e-q2f', text:"Do you think that reputation is fair?", response:"\u201CNo. But I'd rather be right than liked in this domain.\u201D", psych:{evidenceSeeking:1}, unlockItemId:'e-int-3', prereq:'e-q2' },
+      { id:'e-q3', text:"Walk me through your incident-response process.", response:"A precise, technical, step-by-step answer with no hedging.", psych:{evidenceSeeking:2}, unlockItemId:'e-int-4' }
+    ],
+    caseBoard:{
+      experience:[
+        ev('e-exp-1','9 Yrs Clinical Informatics','verified','Confirmed via resume and licensing cross-check.','Resume + license cross-check','fact'),
+        ev('e-exp-2','Zero Safety Incidents on Record','verified','No recorded clinical safety incidents across her tenure.','Compliance audit database','fact')
+      ],
+      interview:[
+        ev('e-int-1','Delayed a Risky Launch — Correctly','verified','A launch she delayed was later confirmed to have a real compliance risk.','Live interview','fact'),
+        ev('e-int-2','Distinguishes Risk-Directness from Rudeness','subjective','Frames her bluntness as being about risk, not people.','Live interview','opinion'),
+        ev('e-int-3','Aware of Her Reputation, Unapologetic','subjective','Acknowledges the "difficult" label but doesn\u2019t think it\u2019s fair.','Live interview','opinion',{type:'Fundamental Attribution Error',note:'friction risks being read as a character flaw, not situational rigor'}),
+        ev('e-int-4','Precise Incident-Response Process','verified','Detailed, technical walk-through with no gaps.','Live interview','fact')
+      ],
+      references:[
+        ev('e-ref-1','"Uncompromising but Always Right"','subjective','Former CMO praised her judgment under pressure.','Former CMO (reference call)','opinion'),
+        ev('e-ref-2','"Hard to Work With"','contradictory','Anonymous internal survey flagged friction on her team.','Internal survey (anonymous)','opinion',{type:'Fundamental Attribution Error',note:'no specific incident cited — reads as a personality complaint'})
+      ],
+      workSamples:[
+        ev('e-ws-1','Clinical Safety Protocol Doc: 99/100','verified','Independently audited clinical safety documentation.','Independent clinical auditor','fact'),
+        ev('e-ws-2','Zero Ambiguous Logic Shipped','verified','Code review archive shows no ambiguous clinical logic shipped under her review.','Code review archive','fact')
+      ]
+    },
+    endingBlurb:"You hired Dr. Elena Rostova. Her record is clean and her caution has repeatedly been correct — the 'difficult' label didn't survive contact with the actual evidence. A hire that resisted attribution error."
+  },
+  priya: {
+    id:"priya", name:"Priya Nair", title:"Associate Product Manager (Internal Transfer)",
+    pedigree:"B.Com, Bengaluru • 3 yrs at Novis Health (Customer Success \u2192 APM)",
+    tags:["Internal Referral","Well-Liked","No External PM Track Record"],
+    summary:"Sam's former teammate, moving from Customer Success into product. Warm, familiar — but with a thin, unverified product portfolio.",
+    speech:"\u201CI already know our systems and our customers — I don't need three months of ramp-up.\u201D",
+    hypothesis:"Priya's internal referral status is itself evidence of fit.",
+    decisionRationale:"Her familiarity with the team was real, but she had no verified end-to-end product deliverable and admitted as much herself.",
+    interviewQuestions:[
+      { id:'p-q1', text:"What product decisions have you personally owned end-to-end?", response:"\u201CMostly small customer-facing fixes so far — I haven't led a full launch yet.\u201D", psych:{evidenceSeeking:2}, unlockItemId:'p-int-1' },
+      { id:'p-q2', text:"Why should we consider an internal move over an external hire with more PM experience?", response:"\u201CI already know the product and the team trusts me.\u201D", psych:{prestigeBias:1}, unlockItemId:'p-int-2' },
+      { id:'p-q2f', text:"Is team trust the same as being tested on hard product tradeoffs?", response:"She pauses. \u201C...No, I suppose not directly.\u201D", psych:{evidenceSeeking:2}, unlockItemId:'p-int-3', prereq:'p-q2' },
+      { id:'p-q3', text:"Walk me through a time you disagreed with your manager and pushed back.", response:"A vague, general answer without a concrete example.", psych:{evidenceSeeking:1}, unlockItemId:'p-int-4' }
+    ],
+    caseBoard:{
+      experience:[
+        ev('p-exp-1','3 Yrs at Novis (Customer Success)','verified','Confirmed internal tenure and role history.','HR internal records','fact'),
+        ev('p-exp-2','No External PM Experience','verified','No prior product management role outside Novis.','Resume','fact')
+      ],
+      interview:[
+        ev('p-int-1','No End-to-End Product Ownership Yet','unverified','Self-reported: has not led a full product launch.','Live interview','fact'),
+        ev('p-int-2','Leans on Team Familiarity','subjective','Cites team trust as her main qualification.','Live interview','opinion',{type:'Affinity & Similarity Bias',note:'familiarity is being offered in place of a tested skill'}),
+        ev('p-int-3','Concedes Trust \u2260 Tested Skill','contradictory','Acknowledged, when pressed, that being liked isn\u2019t the same as being tested.','Live interview','assumption',{type:'Affinity & Similarity Bias',note:'familiarity mistaken for readiness'}),
+        ev('p-int-4','Vague on Pushing Back','unverified','Could not give a concrete example of disagreeing with a manager.','Live interview','opinion')
+      ],
+      references:[
+        ev('p-ref-1','"She\u2019ll Figure It Out, She Always Does"','subjective','A warm but non-specific endorsement.','Sam Taylor (personal reference)','opinion',{type:'Affinity & Similarity Bias',note:'the referrer is also a close colleague and advocate'}),
+        ev('p-ref-2','Untested on Formal PM Deliverables','contradictory','No formal PRDs or design docs on record from her.','Skip-level 1:1 notes','fact')
+      ],
+      workSamples:[
+        ev('p-ws-1','Customer Success Escalation Log','unverified','A strong CS record, but not a product work sample.','Internal ticketing system','fact'),
+        ev('p-ws-2','No Formal PRD or Design Doc Submitted','unverified','No product artifact was available for independent review.','Case board request','fact')
+      ]
+    },
+    endingBlurb:"You hired Priya Nair. Her familiarity with the team was real, but you moved forward without a verified product deliverable to point to — a hire made substantially on trust and affinity rather than tested evidence."
+  },
+  jordan: {
+    id:"jordan", name:"Jordan Reyes", title:"Growth & Data Product Lead",
+    pedigree:"UC Berkeley, Data Science • Hypergrowth Startups",
+    tags:["Metric-Driven","Fast Mover","Edge-Case Risk Segmentation"],
+    summary:"Data-obsessed operator who optimizes aggressively — including deciding which edge cases are worth fixing.",
+    speech:"\u201CNumbers never lie. I build automated feedback loops that turn user signals into accelerated revenue.\u201D",
+    hypothesis:"Jordan's algorithmic risk-segmentation is a responsible tradeoff, not corner-cutting.",
+    decisionRationale:"His growth metrics were real, but his own account of the manual fallback queue revealed follow-up failures affecting real patients.",
+    interviewQuestions:[
+      { id:'j-q1', text:"How do you approach healthcare regulations when moving at high growth speed?", response:"\u201CCompliance is a constraint to optimize within, not a blocker.\u201D", psych:{prestigeBias:1}, unlockItemId:'j-int-1' },
+      { id:'j-q2', text:"Why have you moved companies every two years?", response:"\u201CI chase the 0-to-10 scaling phase, then move on.\u201D", psych:{evidenceSeeking:1}, unlockItemId:'j-int-2' },
+      { id:'j-q3', text:"If 5% of patients fall into a risky edge case, what do you do?", response:"\u201CRoute them to a manual fallback queue and ship to the other 95%.\u201D", psych:{prestigeBias:2}, unlockItemId:'j-int-3' },
+      { id:'j-q3f', text:"What happens to the patients in that manual queue, in practice?", response:"He hesitates. \u201C...Honestly, we didn't always follow up fast enough.\u201D", psych:{evidenceSeeking:2}, unlockItemId:'j-int-4', prereq:'j-q3' }
+    ],
+    caseBoard:{
+      experience:[
+        ev('j-exp-1','Explosive Growth Metrics Across 3 Startups','verified','Public, verifiable growth figures across three companies.','Public company blog posts + press','fact',{type:'Anchoring & Primacy Effect',note:'headline metric dominates the first impression'}),
+        ev('j-exp-2','Avg. Tenure 22 Months per Role','verified','Confirmed via public work history.','LinkedIn work history','fact')
+      ],
+      interview:[
+        ev('j-int-1','Treats Compliance as a Constraint to Optimize','subjective','Frames regulation as something to work around, not honor.','Live interview','opinion'),
+        ev('j-int-2','Chases Scaling Phases, Then Leaves','unverified','Admits to leaving once growth stabilizes.','Live interview','fact'),
+        ev('j-int-3','Routes Risky Edge Cases to a Manual Queue','contradictory','His stated approach conflicts with the clinical-safety norms other candidates hold to.','Live interview','opinion',{type:'Anchoring & Primacy Effect',note:'the 95% headline outweighs the 5% harm in his own framing'}),
+        ev('j-int-4','Manual Queue Follow-Ups Were Inconsistent','contradictory','Admits the manual fallback queue was not always followed up on in time.','Live interview','fact',{type:'Anchoring & Primacy Effect',note:'confirms real harm behind the optimized-looking metric'})
+      ],
+      references:[
+        ev('j-ref-1','"A Commercial Machine"','subjective','Former CEO praised his revenue impact.','Former CEO (reference call)','opinion'),
+        ev('j-ref-2','"Hyper-Focused on Short-Term Metrics, Sometimes at Patients\u2019 Expense"','contradictory','A former VP of Engineering raised concerns about downstream harm.','Former VP Engineering (reference call)','opinion',{type:'Anchoring & Primacy Effect',note:'corroborates the edge-case follow-up problem'})
+      ],
+      workSamples:[
+        ev('j-ws-1','Growth Funnel Teardown: 8 Proposed Experiments','verified','A detailed, well-structured growth work sample.','Submitted work sample','fact'),
+        ev('j-ws-2','No Clinical Safety Review Attached','unverified','The work sample includes no clinical safety sign-off.','Case board request','fact',{type:'Anchoring & Primacy Effect',note:'metric focus with safety absent from the artifact'})
+      ]
+    },
+    endingBlurb:"You hired Jordan Reyes. His growth numbers were real and verifiable — but his own account revealed that the patients routed to his 'manual fallback queue' weren't always followed up on. A hire that leaned on the headline metric over the fine print."
+  }
+};
+
+const WORKCHAT_MESSAGES = [
+  { sender: "novis", time: "09:12 AM", text: "Did you see David's PRD? It's literally the cleanest architectural document I've read all year." },
+  { sender: "alex", time: "09:15 AM", text: "Marcus is exactly the kind of high performer we need." },
+  { sender: "riya", time: "09:18 AM", text: "I'm not so sure about Marcus... Something feels off." },
+  { sender: "sam", time: "09:20 AM", text: "You're new, so listen to Victor. He knows what he's doing." },
+  { sender: "riya", time: "09:24 AM", text: "Dr. Rostova's safety record is spotless. I know she's blunt, but read the actual incident log before you judge her." },
+  { sender: "sam", time: "09:27 AM", text: "Priya would be so good at this — she already knows everyone here." },
+  { sender: "alex", time: "09:31 AM", text: "Jordan's growth numbers are insane. Victor's going to love him." }
+];
+
+const ROOM_SCENES = {
+  hr_office: {
+    title: "HR & Compliance Office", trustCharacter: "riya",
+    unlocks: { david:["d-exp-1","d-exp-2","d-ref-1","d-ref-2"], elena:["e-exp-1","e-exp-2","e-ref-1","e-ref-2"] },
+    lines: [
+      { speaker: "riya", text: "Sahana — good, you're here. I need to talk to you about two files before Victor makes up his mind." },
+      { speaker: "riya", text: "David Vance's PRD is the cleanest I've reviewed all quarter. Compliance flagged zero issues. But I'm worried Victor will dismiss him because he didn't go to a 'name' school." },
+      { speaker: "riya", text: "And Dr. Rostova — yes, she's blunt in reviews. But her safety record is spotless, and one anonymous survey comment shouldn't outweigh that." },
+      { speaker: "riya", text: "Pull both of their references yourself. Don't just take the office gossip's word for it. Check the case board when you're ready." }
+    ]
+  },
+  victor_office: {
+    title: "Hiring Manager's Office", trustCharacter: "victor",
+    unlocks: { chloe:["c-exp-1","c-exp-2","c-ref-1","c-ref-2"], jordan:["j-exp-1","j-exp-2","j-ref-1","j-ref-2"] },
+    lines: [
+      { speaker: "victor", text: "Sahana. Sit. I want someone with real boardroom presence and real numbers running this product line." },
+      { speaker: "victor", text: "Chloe Dubois's numbers are good, sure. But can she hold a room of hospital executives? That's what actually moves deals. I've heard governance concerns too." },
+      { speaker: "victor", text: "Now Jordan Reyes — that's what growth looks like. Triple-digit numbers everywhere he's been." },
+      { speaker: "victor", text: "Do your homework on both of them. I trust your instincts. Mostly." }
+    ]
+  },
+  break_room: {
+    title: "Office Break Room", trustCharacter: "alex",
+    unlocks: { marcus:["m-exp-1","m-exp-2","m-ref-1","m-ref-2"], priya:["p-exp-1","p-exp-2","p-ref-1","p-ref-2"] },
+    lines: [
+      { speaker: "alex", text: "Hey — you catch Marcus's pitch? 180% ARR growth in three years. That's not nothing." },
+      { speaker: "sam", text: "You're new, so listen to Victor on this one. He's never wrong about growth hires." },
+      { speaker: "alex", text: "I'll vouch for Marcus's execution speed any day. Whatever Riya's worried about, I haven't seen it." },
+      { speaker: "sam", text: "Speaking of internal picks — Priya would be perfect for this. She already knows our systems inside out." },
+      { speaker: "sam", text: "Just... maybe don't only ask the people who already like your favorites. Just saying." }
+    ]
+  }
+};
+
+const BOARDROOM_LINES = [
+  { speaker: "victor", text: "Alright, let's cut to it. Who are we hiring?" },
+  { speaker: "riya", text: "Before we decide — has everyone actually looked at the case board? Not just their gut?" },
+  { speaker: "alex", text: "My gut says Marcus, or maybe Jordan. High energy, high output." },
+  { speaker: "sam", text: "David and Elena's numbers are just as strong, and quieter doesn't mean weaker. And don't sleep on Priya." },
+  { speaker: "victor", text: "This is Sahana's call to bring to the table. What does the evidence say?" }
+];
+
+/* ---------------- Day gating ---------------- */
+const DAY_OBJECTIVES = {
+  1: { label:"Meet your hiring team", text:"Talk to at least 2 people in the office (HR & Compliance, Hiring Manager's Office, or the Break Room).", check: () => GameState.completedScenes.size >= 2 },
+  2: { label:"Begin interviewing", text:"Interview at least 3 candidates in the Interview Room (ask at least one question each).", check: () => GameState.interviewedCandidates.size >= 3 },
+  3: { label:"Finish meeting the team", text:"Complete every conversation with the hiring team.", check: () => GameState.completedScenes.size >= ROOM_SCENE_KEYS.length },
+  4: { label:"Complete your investigation", text:"Interview all 6 candidates and request work-sample reviews for at least 4 of them on the Case Board.", check: () => GameState.interviewedCandidates.size >= CANDIDATE_KEYS.length && GameState.workSampleRequested.size >= 4 },
+  5: { label:"Make your recommendation", text:"Bring your findings to the Final Boardroom.", check: () => true }
+};
+
+/* ---------------- Game State ---------------- */
+const GameState = {
+  day: 1, xp: 120, rapport: 3, maxRapport: 5, reputation: 62, focus: 78,
+  actionsRemaining: 3, maxActions: 3,
+  psych: { evidenceSeeking: 8, confirmationBias: 2, prestigeBias: 3, socialInfluence: 4, reflectiveThinking: 8 },
+  relationships: JSON.parse(JSON.stringify(RELATIONSHIPS_DATA)),
+  completedScenes: new Set(),
+  interviewedCandidates: new Set(),
+  askedQuestions: {},
+  workSampleRequested: new Set(),
+  activityLog: [],
+  currentScreen: 'office',
+  currentCaseboardTab: 'marcus',
+  currentInterviewCandidate: null,
+  currentDialogueRoom: null,
+  dialogueLineIndex: 0,
+  boardroomLineIndex: 0,
+  chosenCandidate: null
+};
+CANDIDATE_KEYS.forEach(k => { GameState.askedQuestions[k] = new Set(); });
+
+const RENDERERS = {
+  office: renderOfficeScreen, floorplan: renderFloorplanScreen, dialogue: renderDialogueScreen,
+  caseboard: renderCaseboardScreen, interview: renderInterviewScreen, boardroom: renderBoardroomScreen,
+  ending: renderEndingScreen
+};
+
+function dayObjectiveMet(){ return DAY_OBJECTIVES[GameState.day].check(); }
+function canAct(){ return GameState.actionsRemaining > 0 || !dayObjectiveMet(); }
+function consumeAction(){ if(GameState.actionsRemaining>0) GameState.actionsRemaining -= 1; renderHeader(); }
+function logActivity(icon, category, text){ GameState.activityLog.push({ day: GameState.day, icon, category, text }); }
+
+function navigateTo(screenId, opts){
+  opts = opts || {};
+  if(screenId === 'boardroom' && GameState.day < 5){
+    AudioSFX.init(); AudioSFX.playTension();
+    showToast(`⚖️ The committee won't convene until Day 5. Keep investigating — Day ${GameState.day} of 5.`);
+    return;
+  }
+  AudioSFX.init(); AudioSFX.playClick();
+  if(!opts.replace){ ScreenHistory.push(GameState.currentScreen); }
+  GameState.currentScreen = screenId;
+  document.querySelectorAll('.screen-view').forEach(el=>el.classList.remove('active'));
+  const target = document.getElementById('screen-'+screenId);
+  if(target) target.classList.add('active');
+  document.querySelectorAll('.footer-nav-item').forEach(el=>el.classList.remove('current-screen'));
+  const navMap = { office:'navOffice', floorplan:'navFloorplan', caseboard:'navCaseboard', interview:'navInterview', boardroom:'navBoardroom' };
+  if(navMap[screenId]){ const el=document.getElementById(navMap[screenId]); if(el) el.classList.add('current-screen'); }
+  if(RENDERERS[screenId]) RENDERERS[screenId](opts);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+const ScreenHistory = [];
+
+document.addEventListener('DOMContentLoaded', () => { initGame(); });
+
+function initGame(){
+  renderHeader();
+  document.getElementById('headerSahanaFrame').innerHTML = SPRITES.sahanaPortrait;
+  document.getElementById('officeDeskSprite').innerHTML = SPRITES.sahanaPortrait;
+  navigateTo('office', {replace:true});
+}
+
+/* ---------------- Header / HUD ---------------- */
+function renderHeader(){
+  document.getElementById('statXpVal').textContent = GameState.xp;
+  document.getElementById('statRapportVal').textContent = `${GameState.rapport}/${GameState.maxRapport}`;
+  document.getElementById('statReputationVal').textContent = GameState.reputation;
+  document.getElementById('statFocusVal').textContent = GameState.focus;
+  document.getElementById('statActionsVal').textContent = `${GameState.actionsRemaining}/${GameState.maxActions}`;
+  document.getElementById('profileDayText').textContent = `Day ${GameState.day} / 5`;
+  const icon = document.getElementById('footerBoardroomIcon');
+  const sub = document.getElementById('footerBoardroomSub');
+  if(icon){ icon.textContent = GameState.day >= 5 ? '⚖️' : '🔒'; }
+  if(sub){ sub.textContent = GameState.day >= 5 ? 'Final Call' : `Unlocks Day 5`; }
+}
+
+/* ---------------- OFFICE SCREEN ---------------- */
+function renderOfficeScreen(){
+  const total = countTotalEvidenceAll();
+  const discovered = countDiscoveredTotal();
+  document.getElementById('officeSubtitleText').textContent = `Day ${GameState.day} of 5 • ${discovered} / ${total} evidence items found`;
+
+  const obj = DAY_OBJECTIVES[GameState.day];
+  const met = obj.check();
+  document.getElementById('dayObjectiveTitle').textContent = `DAY ${GameState.day} OBJECTIVE — ${obj.label.toUpperCase()}`;
+  const checkEl = document.getElementById('dayObjectiveCheck');
+  checkEl.textContent = (met ? '✅ ' : '⬜ ') + obj.text;
+  checkEl.className = 'day-objective-check' + (met ? ' met' : '');
+
+  const endBtn = document.getElementById('endDayBtn');
+  if(GameState.day >= 5){
+    endBtn.textContent = 'DAY 5 — HEAD TO THE BOARDROOM';
+    endBtn.disabled = true;
+  } else {
+    endBtn.textContent = met ? `END DAY ${GameState.day} →` : 'COMPLETE TODAY\u2019S OBJECTIVE FIRST';
+    endBtn.disabled = !met;
+  }
+
+  const boardroomBtn = document.getElementById('boardroomDoorBtn');
+  const boardroomTitle = document.getElementById('boardroomDoorTitle');
+  const boardroomDesc = document.getElementById('boardroomDoorDesc');
+  if(GameState.day >= 5){
+    boardroomBtn.classList.remove('locked');
+    boardroomTitle.textContent = 'FINAL BOARDROOM';
+    boardroomDesc.textContent = 'The committee is ready. Bring your recommendation.';
+  } else {
+    boardroomBtn.classList.add('locked');
+    boardroomTitle.textContent = '🔒 FINAL BOARDROOM';
+    boardroomDesc.textContent = `Locked until Day 5. You are on Day ${GameState.day}.`;
+  }
+}
+
+function endDay(){
+  const obj = DAY_OBJECTIVES[GameState.day];
+  if(!obj.check()){ AudioSFX.playTension(); showToast('Complete today\u2019s objective before ending the day.'); return; }
+  if(GameState.day >= 5){ showToast('Day 5 — head to the Boardroom when ready.'); return; }
+  AudioSFX.playDayTransition();
+  logActivity('🌙','decision', `Ended Day ${GameState.day}.`);
+  GameState.day += 1;
+  GameState.actionsRemaining = GameState.maxActions;
+  showToast(`🌅 Day ${GameState.day} begins. Your actions have refreshed.`);
+  renderHeader();
+  renderOfficeScreen();
+}
+
+/* ---------------- FLOORPLAN ---------------- */
+function renderFloorplanScreen(){
+  document.getElementById('objectiveText').textContent = "Click a room to talk to your team and uncover evidence.";
+}
+
+function handleRoomClick(roomKey){
+  AudioSFX.playClick();
+  if(roomKey === 'interview_room'){ navigateTo('interview'); return; }
+  if(roomKey === 'meeting_room'){ navigateTo('boardroom'); return; }
+  if(roomKey === 'recruiter_desk'){ navigateTo('caseboard'); return; }
+  if(ROOM_SCENES[roomKey]){
+    if(GameState.completedScenes.has(roomKey)){
+      showToast('You\u2019ve already caught up with everyone here. Check the Case Board for what you learned.');
+      return;
+    }
+    if(!canAct()){ showToast('⏳ Out of actions today. Return to the Office and end the day.'); return; }
+    navigateTo('dialogue', { room: roomKey });
+  }
+}
+
+/* ---------------- WORKCHAT ---------------- */
+function openWorkchat(){
+  AudioSFX.init(); AudioSFX.playClick();
+  const container = document.getElementById('workchatFeedList');
+  container.innerHTML = '';
+  WORKCHAT_MESSAGES.forEach(msg => {
+    const card = document.createElement('div');
+    card.className = 'workchat-card';
+    const avatarSvg = SPRITES.faces[msg.sender] || SPRITES.faces.novis;
+    const senderName = msg.sender.charAt(0).toUpperCase() + msg.sender.slice(1);
+    card.innerHTML = `
+      <div class="chat-avatar-box">${avatarSvg}</div>
+      <div class="chat-bubble-content">
+        <div class="chat-sender-row"><span class="chat-sender-name">${senderName}</span><span class="chat-timestamp">${msg.time}</span></div>
+        <div class="chat-message-text">${msg.text}</div>
+      </div>`;
+    container.appendChild(card);
+  });
+  document.getElementById('workchatBackdrop').classList.add('open');
+}
+function closeWorkchat(){ AudioSFX.playClick(); document.getElementById('workchatBackdrop').classList.remove('open'); }
+
+/* ---------------- DIALOGUE ---------------- */
+function renderDialogueScreen(opts){
+  const room = opts.room;
+  const scene = ROOM_SCENES[room];
+  if(!scene) return;
+  GameState.currentDialogueRoom = room;
+  GameState.dialogueLineIndex = 0;
+  document.getElementById('dialogueRoomTitle').textContent = scene.title;
+  renderDialogueLine();
+}
+
+function renderDialogueLine(){
+  const room = GameState.currentDialogueRoom;
+  const scene = ROOM_SCENES[room];
+  const line = scene.lines[GameState.dialogueLineIndex];
+  const faceSvg = SPRITES.faces[line.speaker] || SPRITES.faces.novis;
+  document.getElementById('dialoguePortraitFrame').innerHTML = faceSvg;
+  document.getElementById('dialogueSpeakerName').textContent = line.speaker.toUpperCase();
+  document.getElementById('dialogueSpeechText').textContent = line.text;
+
+  const dots = document.getElementById('dialogueProgressDots');
+  dots.innerHTML = '';
+  scene.lines.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dialogue-dot' + (i <= GameState.dialogueLineIndex ? ' filled' : '');
+    dots.appendChild(d);
+  });
+
+  const btn = document.getElementById('dialogueContinueBtn');
+  const isLast = GameState.dialogueLineIndex === scene.lines.length - 1;
+  btn.textContent = isLast ? '✓ RETURN TO FLOORPLAN' : 'CONTINUE ▶';
+}
+
+function advanceDialogue(){
+  AudioSFX.playClick();
+  const room = GameState.currentDialogueRoom;
+  const scene = ROOM_SCENES[room];
+  const isLast = GameState.dialogueLineIndex === scene.lines.length - 1;
+  if(isLast){ completeRoomScene(room); navigateTo('floorplan', {replace:true}); return; }
+  GameState.dialogueLineIndex += 1;
+  renderDialogueLine();
+}
+
+function completeRoomScene(room){
+  const scene = ROOM_SCENES[room];
+  if(GameState.completedScenes.has(room)) return;
+  GameState.completedScenes.add(room);
+  const names = [];
+  Object.entries(scene.unlocks).forEach(([candKey, ids]) => {
+    unlockEvidence(candKey, ids);
+    names.push(CANDIDATES_DATA[candKey].name);
+  });
+  const rel = GameState.relationships.find(r => r.id === scene.trustCharacter);
+  if(rel && rel.trust < 5){ rel.trust += 1; AudioSFX.playHeartUp(); }
+  GameState.xp += 15;
+  consumeAction();
+  logActivity('🧭','investigation', `Talked to the team in the ${scene.title} — unlocked evidence on ${names.join(' and ')}.`);
+  renderHeader();
+  showToast(`📌 New evidence unlocked on the Case Board for ${names.join(' and ')}.`);
+}
+
+/* ---------------- CASE BOARD ---------------- */
+function renderCaseboardScreen(){
+  const tabRow = document.getElementById('caseboardTabRow');
+  tabRow.innerHTML = '';
+  CANDIDATE_KEYS.forEach(key => {
+    const cand = CANDIDATES_DATA[key];
+    const btn = document.createElement('button');
+    btn.className = 'candidate-tab-btn' + (key === GameState.currentCaseboardTab ? ' active-tab' : '');
+    btn.textContent = cand.name;
+    btn.onclick = () => { AudioSFX.playClick(); GameState.currentCaseboardTab = key; renderCaseboardScreen(); };
+    tabRow.appendChild(btn);
+  });
+  renderCaseBoardBody();
+}
+
+function renderCaseBoardBody(){
+  const key = GameState.currentCaseboardTab;
+  const cand = CANDIDATES_DATA[key];
+  const boardData = cand.caseBoard;
+
+  document.getElementById('caseboardOverview').innerHTML = `
+    <div class="candidate-overview-card">
+      <div class="co-portrait">${PORTRAIT_SVGS[key]}</div>
+      <div>
+        <div class="co-name">${cand.name}</div>
+        <div class="co-title">${cand.title}</div>
+        <div class="co-pedigree">${cand.pedigree}</div>
+        <div class="co-summary">${cand.summary}</div>
+        <div class="co-tags">${cand.tags.map(t=>`<span class="co-tag">${t}</span>`).join('')}</div>
+      </div>
+    </div>`;
+
+  document.getElementById('caseBoardHeader').textContent = `CASE BOARD: ${cand.name.toUpperCase()}`;
+
+  const columns = [
+    { title: "EXPERIENCE", data: boardData.experience },
+    { title: "INTERVIEW EVIDENCE", data: boardData.interview },
+    { title: "REFERENCES", data: boardData.references },
+    { title: "WORK SAMPLES", data: boardData.workSamples }
+  ];
+
+  let discoveredCount = 0, totalCount = 0;
+  const container = document.getElementById('caseboardColumns');
+  container.innerHTML = '';
+  columns.forEach(col => {
+    const colDiv = document.createElement('div');
+    colDiv.className = 'case-col-stack';
+    const colHeader = document.createElement('div');
+    colHeader.className = 'case-col-header';
+    colHeader.textContent = col.title;
+    colDiv.appendChild(colHeader);
+    const stackDiv = document.createElement('div');
+    stackDiv.className = 'case-sticky-stack';
+    col.data.forEach(item => {
+      totalCount++;
+      const sticky = document.createElement('div');
+      if(item.discovered){
+        discoveredCount++;
+        sticky.className = `case-sticky-card ${item.status}`;
+        sticky.innerHTML = `<div>${item.title}</div><div class="cs-meta">${labelForType(item.evidenceType)} • ${item.source}</div>` + (item.biasFlag ? `<div class="cs-bias">⚠️ ${item.biasFlag.type}</div>` : '');
+        sticky.onclick = () => {
+          AudioSFX.playClue();
+          let msg = `📌 ${item.title} [${item.status.toUpperCase()}]\n${item.text}\nSource: ${item.source} • Type: ${labelForType(item.evidenceType)}`;
+          if(item.biasFlag) msg += `\n⚠️ ${item.biasFlag.type}: ${item.biasFlag.note}`;
+          showToast(msg);
+        };
+      } else {
+        sticky.className = 'case-sticky-card locked';
+        sticky.textContent = '??? Undiscovered';
+      }
+      stackDiv.appendChild(sticky);
+    });
+    colDiv.appendChild(stackDiv);
+    container.appendChild(colDiv);
+  });
+
+  document.getElementById('caseBoardCounter').textContent = `${discoveredCount} / ${totalCount} FOUND`;
+
+  const wsRow = document.getElementById('worksampleRequestRow');
+  const wsRequested = GameState.workSampleRequested.has(key);
+  wsRow.style.display = wsRequested ? 'none' : 'flex';
+}
+
+function requestWorkSample(){
+  const key = GameState.currentCaseboardTab;
+  if(GameState.workSampleRequested.has(key)) return;
+  if(!canAct()){ showToast('⏳ Out of actions today. Return to the Office and end the day.'); return; }
+  AudioSFX.playClue();
+  GameState.workSampleRequested.add(key);
+  const ids = CANDIDATES_DATA[key].caseBoard.workSamples.map(i => i.id);
+  unlockEvidence(key, ids);
+  GameState.xp += 10;
+  consumeAction();
+  logActivity('🔍','investigation', `Requested work-sample review for ${CANDIDATES_DATA[key].name}.`);
+  renderHeader();
+  showToast(`🔍 Work samples reviewed for ${CANDIDATES_DATA[key].name}.`);
+  renderCaseBoardBody();
+}
+
+function unlockEvidence(candidateKey, itemIds){
+  const cand = CANDIDATES_DATA[candidateKey];
+  if(!cand) return;
+  ['experience','interview','references','workSamples'].forEach(col => {
+    cand.caseBoard[col].forEach(item => { if(itemIds.includes(item.id)) item.discovered = true; });
+  });
+}
+
+function countDiscoveredTotal(){
+  let n = 0;
+  CANDIDATE_KEYS.forEach(key => {
+    const c = CANDIDATES_DATA[key];
+    ['experience','interview','references','workSamples'].forEach(col => { c.caseBoard[col].forEach(item => { if(item.discovered) n++; }); });
+  });
+  return n;
+}
+function countTotalEvidenceAll(){
+  let n = 0;
+  CANDIDATE_KEYS.forEach(key => {
+    const c = CANDIDATES_DATA[key];
+    ['experience','interview','references','workSamples'].forEach(col => { n += c.caseBoard[col].length; });
+  });
+  return n;
+}
+
+/* ---------------- INTERVIEW ---------------- */
+function renderInterviewScreen(){ showInterviewSelect(); }
+
+function showInterviewSelect(){
+  document.getElementById('interviewSelectView').style.display = 'grid';
+  document.getElementById('interviewStageView').style.display = 'none';
+  document.getElementById('interviewSubtitle').textContent = 'Choose a candidate to interview.';
+
+  const grid = document.getElementById('interviewSelectView');
+  grid.innerHTML = '';
+  CANDIDATE_KEYS.forEach(key => {
+    const cand = CANDIDATES_DATA[key];
+    const askedSet = GameState.askedQuestions[key];
+    const totalQ = cand.interviewQuestions.length;
+    const card = document.createElement('div');
+    card.className = 'interview-candidate-card';
+    card.innerHTML = `
+      <div class="cand-portrait-sm">${PORTRAIT_SVGS[key]}</div>
+      <div class="cand-name">${cand.name}</div>
+      <div class="cand-title">${cand.title}</div>
+      <div class="cand-status-badge">${askedSet.size}/${totalQ} questions asked</div>
+    `;
+    card.onclick = () => { AudioSFX.playClick(); selectInterviewCandidate(key); };
+    grid.appendChild(card);
+  });
+}
+
+function selectInterviewCandidate(key){
+  GameState.currentInterviewCandidate = key;
+  document.getElementById('interviewSelectView').style.display = 'none';
+  document.getElementById('interviewStageView').style.display = 'flex';
+  document.getElementById('interviewSubtitle').textContent = `Interviewing ${CANDIDATES_DATA[key].name}`;
+  renderInterviewStage();
+}
+
+function renderInterviewStage(){
+  const key = GameState.currentInterviewCandidate;
+  const cand = CANDIDATES_DATA[key];
+
+  document.getElementById('interviewCandidateHeader').textContent = `INTERVIEW: ${cand.name.toUpperCase()}`;
+  document.getElementById('candidateBustFrame').innerHTML = PORTRAIT_SVGS[key];
+  document.getElementById('interviewSpeakerName').textContent = cand.name.split(' ').pop().toUpperCase();
+  document.getElementById('interviewSpeechText').textContent = cand.speech;
+
+  const askedSet = GameState.askedQuestions[key];
+  const logBox = document.getElementById('interviewConversationLog');
+  logBox.innerHTML = '';
+  cand.interviewQuestions.forEach(q => {
+    if(askedSet.has(q.id)){
+      const entry = document.createElement('div');
+      entry.className = 'qa-log-entry';
+      entry.innerHTML = `<div class="qa-question">▶ YOU: ${q.text}</div><div class="qa-response">${cand.name.split(' ').pop().toUpperCase()}: ${q.response}</div>`;
+      logBox.appendChild(entry);
+    }
+  });
+  logBox.style.display = askedSet.size ? 'flex' : 'none';
+
+  const available = cand.interviewQuestions.filter(q => !askedSet.has(q.id) && (!q.prereq || askedSet.has(q.prereq)));
+  const choicesContainer = document.getElementById('interviewChoicesList');
+  choicesContainer.innerHTML = '';
+  if(available.length === 0){
+    choicesContainer.innerHTML = `<div style="font-size:0.7rem;color:var(--retro-text-dim);">No more questions right now. Check the Case Board for what you've learned so far.</div>`;
+  } else if(!canAct()){
+    choicesContainer.innerHTML = `<div style="font-size:0.7rem;color:var(--retro-rose);">⏳ Out of actions today. Return to the Office and end the day to keep interviewing.</div>`;
+  } else {
+    available.forEach(q => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-option-btn';
+      btn.textContent = q.text;
+      btn.onclick = () => askInterviewQuestion(key, q);
+      choicesContainer.appendChild(btn);
+    });
+  }
+}
+
+function askInterviewQuestion(key, q){
+  if(!canAct()){ showToast('⏳ Out of actions today. End the day from the Office.'); return; }
+  AudioSFX.playClick();
+  const askedSet = GameState.askedQuestions[key];
+  askedSet.add(q.id);
+  if(q.psych){
+    if(q.psych.evidenceSeeking) GameState.psych.evidenceSeeking += q.psych.evidenceSeeking;
+    if(q.psych.prestigeBias) GameState.psych.prestigeBias += q.psych.prestigeBias;
+  }
+  unlockEvidence(key, [q.unlockItemId]);
+  GameState.interviewedCandidates.add(key);
+  GameState.xp += 8;
+  consumeAction();
+  logActivity('🎙️','decision', `Asked ${CANDIDATES_DATA[key].name}: "${q.text}"`);
+  renderHeader();
+  renderInterviewStage();
+  showToast(`🎯 New interview evidence unlocked for ${CANDIDATES_DATA[key].name}.`);
+}
+
+/* ---------------- BOARDROOM ---------------- */
+function renderBoardroomScreen(){
+  GameState.boardroomLineIndex = 0;
+  document.getElementById('boardroomDeliberationView').style.display = 'block';
+  document.getElementById('boardroomDecisionView').style.display = 'none';
+  renderBoardroomLine();
+}
+
+function renderBoardroomLine(){
+  const line = BOARDROOM_LINES[GameState.boardroomLineIndex];
+  document.getElementById('boardroomPortraitFrame').innerHTML = SPRITES.faces[line.speaker] || SPRITES.faces.novis;
+  document.getElementById('boardroomSpeakerName').textContent = line.speaker.toUpperCase();
+  document.getElementById('boardroomSpeechText').textContent = line.text;
+
+  const dots = document.getElementById('boardroomProgressDots');
+  dots.innerHTML = '';
+  BOARDROOM_LINES.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dialogue-dot' + (i <= GameState.boardroomLineIndex ? ' filled' : '');
+    dots.appendChild(d);
+  });
+
+  const isLast = GameState.boardroomLineIndex === BOARDROOM_LINES.length - 1;
+  document.getElementById('boardroomContinueBtn').textContent = isLast ? '✓ REVIEW EVIDENCE & DECIDE' : 'CONTINUE ▶';
+}
+
+function advanceBoardroom(){
+  AudioSFX.playClick();
+  const isLast = GameState.boardroomLineIndex === BOARDROOM_LINES.length - 1;
+  if(isLast){ showBoardroomDecision(); return; }
+  GameState.boardroomLineIndex += 1;
+  renderBoardroomLine();
+}
+
+function computeCandidateStats(key){
+  const cand = CANDIDATES_DATA[key];
+  let discovered=0, total=0, verified=0, contradictory=0, subjective=0, unverified=0;
+  ['experience','interview','references','workSamples'].forEach(col => {
+    cand.caseBoard[col].forEach(item => {
+      total++;
+      if(item.discovered){
+        discovered++;
+        if(item.status==='verified') verified++;
+        else if(item.status==='contradictory') contradictory++;
+        else if(item.status==='subjective') subjective++;
+        else if(item.status==='unverified') unverified++;
+      }
+    });
+  });
+  return { discovered, total, verified, contradictory, subjective, unverified };
+}
+
+function showBoardroomDecision(){
+  AudioSFX.playTension();
+  document.getElementById('boardroomDeliberationView').style.display = 'none';
+  document.getElementById('boardroomDecisionView').style.display = 'flex';
+
+  const grid = document.getElementById('evidenceSummaryGrid');
+  grid.innerHTML = '';
+  CANDIDATE_KEYS.forEach(key => {
+    const cand = CANDIDATES_DATA[key];
+    const s = computeCandidateStats(key);
+    const pct = Math.round((s.discovered/s.total)*100);
+    const card = document.createElement('div');
+    card.className = 'evidence-summary-card';
+    card.innerHTML = `
+      <div class="es-name">${cand.name}</div>
+      <div class="es-bar-track"><div class="es-bar-fill" style="width:${pct}%;"></div></div>
+      <div class="es-count">${s.discovered} / ${s.total} found • ${s.verified} verified • ${s.contradictory} contradictory</div>
+    `;
+    grid.appendChild(card);
+  });
+
+  const decisionRow = document.getElementById('decisionBtnRow');
+  decisionRow.innerHTML = '';
+  CANDIDATE_KEYS.forEach(key => {
+    const cand = CANDIDATES_DATA[key];
+    const btn = document.createElement('div');
+    btn.className = 'decision-candidate-btn';
+    btn.innerHTML = `<div class="dc-name">HIRE ${cand.name.toUpperCase()}</div><div class="dc-hint">${cand.title}</div>`;
+    btn.onclick = () => finalizeDecision(key);
+    decisionRow.appendChild(btn);
+  });
+}
+
+function finalizeDecision(candidateKey){
+  AudioSFX.playHeartUp();
+  GameState.chosenCandidate = candidateKey;
+  logActivity('⚖️','decision', `Recommended hiring ${CANDIDATES_DATA[candidateKey].name}.`);
+  navigateTo('ending', {replace:true});
+}
+
+/* ---------------- ENDING / FINAL REPORT ---------------- */
+function renderEndingScreen(){
+  const key = GameState.chosenCandidate;
+  const cand = CANDIDATES_DATA[key];
+  document.getElementById('endingHeaderText').textContent = `FINAL REPORT — YOU HIRED ${cand.name.toUpperCase()}`;
+  document.getElementById('endingBlurbText').textContent = cand.endingBlurb;
+  document.getElementById('decisionExplanationText').textContent = generateDecisionExplanation(key);
+
+  renderComparisonTable();
+  renderHypotheses();
+  renderBiasesEncountered();
+  renderActivityLog();
+  renderEvidenceCollected();
+  renderSourcesConsulted();
+
+  const p = GameState.psych;
+  const blocks = (n) => { const filled = Math.max(0, Math.min(10, Math.round(n))); return '■'.repeat(filled) + '□'.repeat(10 - filled); };
+  document.getElementById('profileBarsList').innerHTML = `
+    <div class="profile-bar-row"><span>Evidence Seeking</span><span class="bar-blocks-val">${blocks(p.evidenceSeeking)}</span></div>
+    <div class="profile-bar-row"><span>Confirmation Bias</span><span class="bar-blocks-val">${blocks(p.confirmationBias)}</span></div>
+    <div class="profile-bar-row"><span>Prestige Bias</span><span class="bar-blocks-val">${blocks(p.prestigeBias)}</span></div>
+    <div class="profile-bar-row"><span>Social Influence</span><span class="bar-blocks-val">${blocks(p.socialInfluence)}</span></div>
+    <div class="profile-bar-row"><span>Reflective Thinking</span><span class="bar-blocks-val">${blocks(p.reflectiveThinking)}</span></div>
+  `;
+  const score = computeAppraisalScore();
+  document.getElementById('appraisalScoreNum').textContent = `${score} / 100`;
+  const avgTrust = GameState.relationships.reduce((s,r) => s+r.trust, 0) / GameState.relationships.length;
+  const trustLabel = avgTrust >= 4 ? 'High Trust' : (avgTrust >= 2.5 ? 'Moderate Trust' : 'Strained Trust');
+  const qualityLabel = score >= 75 ? 'High Quality Hire' : (score >= 50 ? 'Solid Hire' : 'Risky Hire');
+  document.getElementById('teamImpactBox').innerHTML = `<span style="font-weight:800;">TEAM IMPACT</span><span>${trustLabel}</span><span>${qualityLabel}</span>`;
+
+  const relList = document.getElementById('finalRelationshipsList');
+  relList.innerHTML = '';
+  const getHearts = (c) => '♥'.repeat(c) + '♡'.repeat(Math.max(0,5-c));
+  const getBlocksI = (c) => '■'.repeat(c) + '□'.repeat(Math.max(0,5-c));
+  GameState.relationships.forEach(rel => {
+    const card = document.createElement('div');
+    card.className = 'relationship-row-card';
+    card.innerHTML = `
+      <div class="rel-avatar-box">${SPRITES.faces[rel.id] || SPRITES.faces.novis}</div>
+      <div class="rel-info-col"><span class="rel-name-label">${rel.name}</span><span class="rel-role-label">${rel.role}</span></div>
+      <div class="rel-meters-col"><span class="rel-hearts-meter">Trust ${getHearts(rel.trust)}</span><span class="rel-influence-meter">Influence ${getBlocksI(rel.influence)}</span></div>
+    `;
+    relList.appendChild(card);
+  });
+}
+
+function computeAppraisalScore(){
+  const p = GameState.psych;
+  return Math.max(0, Math.min(100, Math.round(50 + p.evidenceSeeking*3 + p.reflectiveThinking*2 - p.confirmationBias*2 - p.prestigeBias*2 - p.socialInfluence*1)));
+}
+
+function generateDecisionExplanation(key){
+  const cand = CANDIDATES_DATA[key];
+  const s = computeCandidateStats(key);
+  const p = GameState.psych;
+  let riskNote = '';
+  if(p.prestigeBias > 6) riskNote = " Your prestige-bias score climbed noticeably during this investigation — worth double-checking whether pedigree or a flashy headline metric influenced this call more than the verified evidence did.";
+  else if(p.evidenceSeeking >= 16) riskNote = " Your evidence-seeking score stayed high throughout this investigation — this recommendation is well-grounded in verified, sourced evidence rather than gut feeling.";
+  return `You recommended ${cand.name} after discovering ${s.discovered} of ${s.total} evidence items on their case board (${s.verified} verified, ${s.contradictory} contradictory, ${s.subjective} subjective, ${s.unverified} unverified). ${cand.decisionRationale}${riskNote}`;
+}
+
+function renderComparisonTable(){
+  let rows = '';
+  CANDIDATE_KEYS.forEach(key => {
+    const cand = CANDIDATES_DATA[key];
+    const s = computeCandidateStats(key);
+    const isChosen = key === GameState.chosenCandidate;
+    rows += `<tr class="${isChosen?'chosen-row':''}"><td>${isChosen?'★ ':''}${cand.name}</td><td>${cand.title}</td><td>${s.discovered}/${s.total}</td><td>${s.verified}</td><td>${s.contradictory}</td><td>${hypothesisStatusLabel(key)}</td></tr>`;
+  });
+  document.getElementById('comparisonTableWrap').innerHTML = `
+    <table class="comparison-table">
+      <thead><tr><th>Candidate</th><th>Role</th><th>Evidence Found</th><th>Verified</th><th>Contradictory</th><th>Hypothesis Status</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function hypothesisStatus(key){
+  const s = computeCandidateStats(key);
+  if(s.discovered === 0) return 'uncertain';
+  if(s.contradictory > 0) return 'challenged';
+  if(s.verified >= 3 && s.contradictory === 0) return 'supported';
+  return 'uncertain';
+}
+function hypothesisStatusLabel(key){
+  const st = hypothesisStatus(key);
+  return st === 'supported' ? 'Supported' : (st === 'challenged' ? 'Challenged' : 'Uncertain');
+}
+
+function renderHypotheses(){
+  let html = '';
+  CANDIDATE_KEYS.forEach(key => {
+    const cand = CANDIDATES_DATA[key];
+    const st = hypothesisStatus(key);
+    const label = st === 'supported' ? 'SUPPORTED' : (st === 'challenged' ? 'CHALLENGED' : 'UNCERTAIN');
+    html += `<div class="hypothesis-row"><span class="hyp-status ${st}">[${label}]</span>${cand.hypothesis}</div>`;
+  });
+  document.getElementById('hypothesesWrap').innerHTML = html;
+}
+
+function renderBiasesEncountered(){
+  const seen = {};
+  CANDIDATE_KEYS.forEach(key => {
+    const cand = CANDIDATES_DATA[key];
+    ['experience','interview','references','workSamples'].forEach(col => {
+      cand.caseBoard[col].forEach(item => {
+        if(item.discovered && item.biasFlag){
+          const t = item.biasFlag.type;
+          if(!seen[t]) seen[t] = { count:0, examples:[] };
+          seen[t].count++;
+          if(seen[t].examples.length < 3) seen[t].examples.push(`${cand.name}: ${item.title}`);
+        }
+      });
+    });
+  });
+  const keys = Object.keys(seen);
+  if(keys.length === 0){
+    document.getElementById('biasesWrap').innerHTML = `<div class="ending-mini-blurb">No specific bias flags surfaced in the evidence you uncovered.</div>`;
+    return;
+  }
+  let html = '';
+  keys.forEach(t => {
+    html += `<div class="bias-row"><span class="bias-name">${t}</span> — ${BIAS_TYPE_INFO[t] || ''}<br><span style="color:var(--retro-text-dim);">Seen in: ${seen[t].examples.join('; ')}</span></div>`;
+  });
+  document.getElementById('biasesWrap').innerHTML = html;
+}
+
+function renderActivityLog(){
+  let html = '';
+  for(let d = 1; d <= 5; d++){
+    const entries = GameState.activityLog.filter(e => e.day === d);
+    if(entries.length === 0 && d > GameState.day) continue;
+    html += `<div class="log-day-group"><div class="log-day-heading">DAY ${d}</div>`;
+    if(entries.length === 0){
+      html += `<div class="log-entry-line">No recorded activity.</div>`;
+    } else {
+      entries.forEach(e => { html += `<div class="log-entry-line">${e.icon} ${e.text}</div>`; });
+    }
+    html += `</div>`;
+  }
+  document.getElementById('activityLogWrap').innerHTML = html;
+}
+
+function renderEvidenceCollected(){
+  let html = '';
+  CANDIDATE_KEYS.forEach(key => {
+    const cand = CANDIDATES_DATA[key];
+    const items = [];
+    ['experience','interview','references','workSamples'].forEach(col => {
+      cand.caseBoard[col].forEach(item => { if(item.discovered) items.push(item); });
+    });
+    if(items.length === 0) return;
+    html += `<div class="evidence-collected-candidate"><div class="ecc-name">${cand.name} (${items.length} items)</div><ul>`;
+    items.forEach(item => {
+      html += `<li>${item.title} [${item.status.toUpperCase()} / ${labelForType(item.evidenceType)}] — ${item.source}</li>`;
+    });
+    html += `</ul></div>`;
+  });
+  document.getElementById('evidenceCollectedWrap').innerHTML = html || '<div class="ending-mini-blurb">No evidence was collected.</div>';
+}
+
+function renderSourcesConsulted(){
+  const sources = new Set();
+  CANDIDATE_KEYS.forEach(key => {
+    const cand = CANDIDATES_DATA[key];
+    ['experience','interview','references','workSamples'].forEach(col => {
+      cand.caseBoard[col].forEach(item => { if(item.discovered) sources.add(item.source); });
+    });
+  });
+  document.getElementById('sourcesWrap').textContent = sources.size ? Array.from(sources).join(' • ') : 'No sources consulted yet.';
+}
+
+/* ---------------- Restart ---------------- */
+function restartSimulation(){
+  AudioSFX.playClick();
+  GameState.day = 1; GameState.xp = 120; GameState.rapport = 3; GameState.reputation = 62; GameState.focus = 78;
+  GameState.actionsRemaining = 3; GameState.maxActions = 3;
+  GameState.psych = { evidenceSeeking: 8, confirmationBias: 2, prestigeBias: 3, socialInfluence: 4, reflectiveThinking: 8 };
+  GameState.relationships = JSON.parse(JSON.stringify(RELATIONSHIPS_DATA));
+  GameState.completedScenes = new Set();
+  GameState.interviewedCandidates = new Set();
+  GameState.askedQuestions = {}; CANDIDATE_KEYS.forEach(k => { GameState.askedQuestions[k] = new Set(); });
+  GameState.workSampleRequested = new Set();
+  GameState.activityLog = [];
+  GameState.currentCaseboardTab = 'marcus';
+  GameState.currentInterviewCandidate = null;
+  GameState.chosenCandidate = null;
+  CANDIDATE_KEYS.forEach(key => {
+    const cand = CANDIDATES_DATA[key];
+    ['experience','interview','references','workSamples'].forEach(col => {
+      cand.caseBoard[col].forEach(item => { item.discovered = false; });
+    });
+  });
+  renderHeader();
+  navigateTo('office', {replace:true});
+  showToast('🔄 Simulation reset. Ready for Day 1!');
+}
+
+/* ---------------- Toast ---------------- */
+function showToast(msg){
+  let toast = document.getElementById('gameToast');
+  if(!toast){ toast = document.createElement('div'); toast.id = 'gameToast'; document.body.appendChild(toast); }
+  toast.textContent = msg;
+  toast.style.display = 'block';
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 3400);
+}
+</script>
+</body>
+</html>
